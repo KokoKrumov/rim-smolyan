@@ -1,4 +1,5 @@
 import { test as base, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const API_ROOT = '/wp-json/wp/v2';
@@ -6,6 +7,8 @@ const MOCKED_POSTS = ['prices', 'prices-laslo-nagi'];
 
 const fixturePath = (name) =>
   fileURLToPath(new URL(`../fixtures/${name}.json`, import.meta.url));
+
+const categories = JSON.parse(readFileSync(fixturePath('categories'), 'utf8'));
 
 // The app loads the categories on every page
 const isCategoriesRequest = (url) => url.pathname.endsWith(`${API_ROOT}/categories`);
@@ -34,9 +37,13 @@ export const test = base.extend({
       },
     );
 
-    await page.route(isCategoriesRequest, (route) =>
-      route.fulfill({ path: fixturePath('categories') }),
-    );
+    await page.route(isCategoriesRequest, (route) => {
+      const parent = new URL(route.request().url()).searchParams.get('parent');
+      const data = parent === null
+        ? categories
+        : categories.filter((category) => category.parent === Number(parent));
+      return route.fulfill({ json: data });
+    });
     for (const slug of MOCKED_POSTS) {
       await page.route(isPostRequest(slug), (route) =>
         route.fulfill({ path: fixturePath(slug) }),
