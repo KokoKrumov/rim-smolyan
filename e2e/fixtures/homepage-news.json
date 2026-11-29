@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1001,
+    "slug": "new-archaeology-exhibition",
+    "title": { "rendered": "Нова археологическа изложба" },
+    "date_gmt": "2026-06-12T09:00:00",
+    "event_date": "",
+    "excerpt": { "rendered": "<p>Представяме находки от Средните Родопи.</p>" },
+    "content": { "rendered": "<p>Изложбата представя находки от археологическите проучвания в Средните Родопи.</p>" },
+    "_embedded": {
+      "wp:term": [[{ "slug": "news-and-events" }, { "slug": "news" }]]
+    }
+  },
+  {
+    "id": 1002,
+    "slug": "family-workshop",
+    "title": { "rendered": "Семейна работилница в музея" },
+    "date_gmt": "2026-06-10T09:00:00",
+    "event_date": "",
+    "excerpt": { "rendered": "<p>Работилница за деца и родители.</p>" },
+    "_embedded": {
+      "wp:term": [[{ "slug": "news-and-events" }, { "slug": "news" }]]
+    }
+  },
+  {
+    "id": 1003,
+    "slug": "museum-collection-donation",
+    "title": { "rendered": "Ново дарение за музейния фонд" },
+    "date_gmt": "2026-06-08T09:00:00",
+    "event_date": "",
+    "excerpt": { "rendered": "<p>Музейният фонд получи нови експонати.</p>" },
+    "_embedded": {
+      "wp:term": [[{ "slug": "news-and-events" }, { "slug": "news" }]]
+    }
+  },
+  {
+    "id": 1004,
+    "slug": "museum-tour",
+    "title": { "rendered": "Обиколка на постоянната експозиция" },
+    "date_gmt": "2026-06-05T09:00:00",
+    "event_date": "",
+    "excerpt": { "rendered": "<p>Посещение с беседа за историята на музея.</p>" },
+    "_embedded": {
+      "wp:term": [[{ "slug": "news-and-events" }, { "slug": "news" }]]
+    }
+  }
+]

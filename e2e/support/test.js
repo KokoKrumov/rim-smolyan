@@ -21,6 +21,23 @@ export async function mockPost(page, slug, post) {
   await page.route(isPostRequest(slug), (route) => route.fulfill({ json: [post] }));
 }
 
+/** Replaces the WordPress post list for the given category slug. */
+export async function mockCategoryPosts(page, slug, posts) {
+  const category = categories.find((entry) => entry.slug === slug);
+  if (!category) throw new Error(`Category fixture is missing "${slug}"`);
+
+  await page.route(
+    (url) => url.pathname.endsWith(`${API_ROOT}/posts`)
+      && url.searchParams.get('categories') === String(category.id),
+    (route) => {
+      const params = new URL(route.request().url()).searchParams;
+      const perPage = Number(params.get('per_page'));
+      const offset = (Number(params.get('page')) - 1) * perPage;
+      return route.fulfill({ json: posts.slice(offset, offset + perPage) });
+    },
+  );
+}
+
 export const test = base.extend({
   page: async ({ page, baseURL }, use) => {
     const appOrigin = new URL(baseURL).origin;
