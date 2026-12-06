@@ -1,4 +1,4 @@
-import { expect, mockPost, test } from './support/test.js';
+import { expect, mockPost, test } from './support/test';
 import {
   PRICE_LIST,
   UNBROKEN_PRICE,
@@ -6,7 +6,7 @@ import {
   expectReadablePriceList,
   openPriceList,
   unbrokenTextPost,
-} from './support/priceList.js';
+} from './support/priceList';
 
 const PAGE = '/house-museum-laszlo-nagy';
 const CONTACTS = '.laszlo-nagy__page__contact-section .address__list';
@@ -23,6 +23,7 @@ test.describe('/house-museum-laszlo-nagy', () => {
 
       const prices = await page.locator(PRICE_LIST).boundingBox();
       const contacts = await page.locator(CONTACTS).boundingBox();
+      if (!prices || !contacts) throw new Error('Prices or contacts are not visible');
       if (width < TWO_COLUMN_MIN_WIDTH) {
         expect(contacts.y, 'contacts start below the prices').toBeGreaterThanOrEqual(
           prices.y + prices.height - 1,

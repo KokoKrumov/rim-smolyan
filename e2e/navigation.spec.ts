@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs';
-import { horizontalOverflow, setViewportWidth, waitForFonts } from './support/layout.js';
-import { expect, mockCategoryPosts, test } from './support/test.js';
+import { horizontalOverflow, setViewportWidth, waitForFonts } from './support/layout';
+import { expect, mockCategoryPosts, test } from './support/test';
 
-const news = JSON.parse(readFileSync(new URL('./fixtures/homepage-news.json', import.meta.url), 'utf8'));
+const news: typeof import('./fixtures/homepage-news.json') =
+  JSON.parse(readFileSync(new URL('./fixtures/homepage-news.json', import.meta.url), 'utf8'));
 
 test.describe('navigation scrollbars', () => {
   for (const lang of ['bg', 'en']) {
-    const messages = JSON.parse(readFileSync(new URL(`../src/translations/${lang}.json`, import.meta.url), 'utf8'));
+    const messages: typeof import('../src/translations/bg.json') =
+      JSON.parse(readFileSync(new URL(`../src/translations/${lang}.json`, import.meta.url), 'utf8'));
     for (const width of [375, 1440]) {
       test(`leaving news does not force scrollbars (${lang}, ${width}px)`, async ({ page }) => {
         await page.addInitScript((language) => localStorage.setItem('lang', language), lang);

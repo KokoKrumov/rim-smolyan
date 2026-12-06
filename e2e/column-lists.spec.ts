@@ -1,5 +1,5 @@
-import { setViewportWidth, waitForFonts } from './support/layout.js';
-import { expect, test } from './support/test.js';
+import { setViewportWidth, waitForFonts } from './support/layout';
+import { expect, test } from './support/test';
 
 const lists = [
   { path: '/virtual-collections', selector: '.archive__list', desktopColumns: 2, archive: true },
@@ -33,7 +33,10 @@ for (const { path, selector, desktopColumns, archive } of lists) {
           occupiedColumns: new Set(entries.map((item) => item.getClientRects()[0].left)).size,
           splitItems: entries
             .filter((item) => item.getClientRects().length > 1)
-            .map((item) => item.textContent.trim().replace(/\s+/g, ' ')),
+            .map((item) => {
+              if (item.textContent === null) throw new Error('List item has no text content');
+              return item.textContent.trim().replace(/\s+/g, ' ');
+            }),
         }));
         expect(layout.splitItems, 'items split across columns').toEqual([]);
         expect(layout.occupiedColumns, 'columns with list items').toBe(expectedColumns);

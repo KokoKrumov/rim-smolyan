@@ -1,5 +1,5 @@
-import { expect } from '@playwright/test';
-import { horizontalOverflow, setViewportWidth, waitForFonts } from './layout.js';
+import { expect, type Page } from '@playwright/test';
+import { horizontalOverflow, setViewportWidth, waitForFonts } from './layout';
 
 export const PRICE_LIST = '#prices-content';
 
@@ -10,7 +10,7 @@ export const UNBROKEN_LABEL = 'A'.repeat(120);
 export const UNBROKEN_PRICE = 'B'.repeat(160);
 
 /** A post whose only row has a label and a price that offer no natural line breaks. */
-export function unbrokenTextPost(slug) {
+export function unbrokenTextPost(slug: string) {
   return {
     id: 1,
     date_gmt: '2026-01-01T00:00:00',
@@ -22,21 +22,25 @@ export function unbrokenTextPost(slug) {
   };
 }
 
-export async function openPriceList(page, path, width) {
+export async function openPriceList(page: Page, path: string, width: number) {
   await setViewportWidth(page, width);
   await page.goto(path);
   await page.locator(`${PRICE_LIST} .price-value`).first().waitFor();
   await waitForFonts(page);
 }
 
-function measurePriceList(page) {
+function measurePriceList(page: Page) {
   return page.evaluate((selector) => {
     const list = document.querySelector(selector);
+    if (!list) throw new Error(`Price list not found: ${selector}`);
     const bounds = list.getBoundingClientRect();
-    const describe = (element) => element.textContent.trim().replace(/\s+/g, ' ').slice(0, 80);
-    const style = (element) => getComputedStyle(element);
+    const describe = (element: Element) => {
+      if (element.textContent === null) throw new Error('Element has no text content');
+      return element.textContent.trim().replace(/\s+/g, ' ').slice(0, 80);
+    };
+    const style = (element: Element) => getComputedStyle(element);
 
-    const textOutsideList = new Set();
+    const textOutsideList = new Set<string>();
     const walker = document.createTreeWalker(list, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const range = document.createRange();
@@ -44,7 +48,10 @@ function measurePriceList(page) {
       const spills = [...range.getClientRects()].some(
         (rect) => rect.left < bounds.left - 1 || rect.right > bounds.right + 1,
       );
-      if (spills) textOutsideList.add(describe(node.parentElement));
+      if (spills) {
+        if (!node.parentElement) throw new Error('Text node has no parent element');
+        textOutsideList.add(describe(node.parentElement));
+      }
     }
 
     const categories = [...list.querySelectorAll('ol > li')];
@@ -74,7 +81,7 @@ function measurePriceList(page) {
  * The layout both price pages share: nothing scrolls or spills sideways, categories are
  * numbered, rows are bulleted and each price sits on its own line under its description.
  */
-export async function expectReadablePriceList(page) {
+export async function expectReadablePriceList(page: Page) {
   const list = await measurePriceList(page);
 
   expect(list.categoryCount, 'categories rendered').toBeGreaterThan(0);

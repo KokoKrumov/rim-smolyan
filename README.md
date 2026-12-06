@@ -93,18 +93,20 @@ npm run test:all                  # unit тестове, след това e2e �
 ### End-to-end тестове (Playwright)
 
 ```bash
-npx playwright install chromium webkit   # еднократно – сваля браузърите
+npx playwright install chromium firefox webkit   # еднократно – сваля браузърите
 npm run test:e2e
 npm run test:e2e -- prices --project=chromium
 npm run test:e2e -- --ui
 ```
 
-Тестовете са в `e2e/` и се изпълняват в Chromium и WebKit. Playwright сам стартира Vite в режим `e2e`
+Тестовете са написани на TypeScript в `e2e/` и се изпълняват в Chromium, Firefox и WebKit.
+`npm run test:e2e` първо проверява типовете на тестовете и Playwright конфигурацията чрез `e2e/tsconfig.json`.
+Playwright сам стартира Vite в режим `e2e`
 ([`environments/.env.e2e`](environments/.env.e2e)) на порт 3100.
 
 Тестовете не достигат до WordPress: заявките към API-то се подменят с фикстурите в `e2e/fixtures/`, а всички
 останали външни заявки се блокират. Тест, който направи API заявка без фикстура, се проваля – добавете
-фикстурата в [`e2e/support/test.js`](e2e/support/test.js) и импортирайте `test` и `expect` от този файл.
+фикстурата в [`e2e/support/test.ts`](e2e/support/test.ts) и импортирайте `test` и `expect` от този файл.
 
 ### Collection preview images
 

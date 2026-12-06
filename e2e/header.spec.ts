@@ -1,5 +1,5 @@
-import { expect, test } from './support/test.js';
-import { horizontalOverflow, setViewportWidth } from './support/layout.js';
+import { expect, test } from './support/test';
+import { horizontalOverflow, setViewportWidth } from './support/layout';
 
 test.describe('header', () => {
   test('mobile menu opens and closes without sideways scrolling', async ({ page }) => {

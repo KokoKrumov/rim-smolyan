@@ -1,7 +1,7 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 /** Web fonts change text widths, so measurements are only stable once they have loaded. */
-export async function waitForFonts(page) {
+export async function waitForFonts(page: Page) {
   await page.evaluate(async () => {
     // Reading layout starts any font downloads the rendered text still needs
     document.body.getBoundingClientRect();
@@ -16,8 +16,11 @@ export async function waitForFonts(page) {
  * (992px becomes 865px at 115%), which would silently test narrower screens and miss
  * breakpoints. When that happens the size is requested again, scaled up to compensate.
  */
-export async function setViewportWidth(page, width, height = 900) {
-  const cssWidth = () => page.evaluate(() => window.visualViewport.width);
+export async function setViewportWidth(page: Page, width: number, height = 900) {
+  const cssWidth = () => page.evaluate(() => {
+    if (!window.visualViewport) throw new Error('Visual viewport is unavailable');
+    return window.visualViewport.width;
+  });
 
   await page.setViewportSize({ width, height });
   const scale = width / (await cssWidth());
@@ -32,7 +35,7 @@ export async function setViewportWidth(page, width, height = 900) {
 }
 
 /** Pixels of sideways scrolling on the page; 0 or less means the page fits the screen. */
-export function horizontalOverflow(page) {
+export function horizontalOverflow(page: Page) {
   return page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );

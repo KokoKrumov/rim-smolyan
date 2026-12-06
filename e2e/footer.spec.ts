@@ -1,18 +1,28 @@
-import { expect, test } from './support/test.js';
-import { horizontalOverflow } from './support/layout.js';
-import { openPriceList } from './support/priceList.js';
+import type { Page } from '@playwright/test';
+import { expect, test } from './support/test';
+import { horizontalOverflow } from './support/layout';
+import { openPriceList } from './support/priceList';
 
-async function openFooter(page, width) {
+async function openFooter(page: Page, width: number) {
   await openPriceList(page, '/prices', width);
   const row = page.locator('.footer__navbar-brand__wrap');
   await row.waitFor();
 
   // Take one snapshot so a layout shift cannot mix positions from different frames.
-  return row.evaluate((element) => ({
-    row: element.getBoundingClientRect().toJSON(),
-    brand: element.querySelector('.navbar-brand').getBoundingClientRect().toJSON(),
-    socials: element.querySelector('.socials').getBoundingClientRect().toJSON(),
-  }));
+  return row.evaluate((element) => {
+    const brand = element.querySelector('.navbar-brand');
+    const socials = element.querySelector('.socials');
+    if (!brand || !socials) throw new Error('Footer brand or social links not found');
+    const bounds = (item: Element) => {
+      const { x, y, width, height } = item.getBoundingClientRect();
+      return { x, y, width, height };
+    };
+    return {
+      row: bounds(element),
+      brand: bounds(brand),
+      socials: bounds(socials),
+    };
+  });
 }
 
 test.describe('footer', () => {

@@ -1,4 +1,4 @@
-import { expect, mockPost, test } from './support/test.js';
+import { expect, mockPost, test } from './support/test';
 import {
   PRICE_LIST,
   UNBROKEN_PRICE,
@@ -6,7 +6,7 @@ import {
   expectReadablePriceList,
   openPriceList,
   unbrokenTextPost,
-} from './support/priceList.js';
+} from './support/priceList';
 
 test.describe('/prices', () => {
   for (const width of VIEWPORT_WIDTHS) {

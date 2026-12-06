@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
-import { horizontalOverflow, setViewportWidth, waitForFonts } from './support/layout.js';
-import { expect, mockCategoryPosts, mockPost, test } from './support/test.js';
+import { horizontalOverflow, setViewportWidth, waitForFonts } from './support/layout';
+import { expect, mockCategoryPosts, mockPost, test } from './support/test';
 
-const news = JSON.parse(readFileSync(new URL('./fixtures/homepage-news.json', import.meta.url), 'utf8'));
+const news: typeof import('./fixtures/homepage-news.json') =
+  JSON.parse(readFileSync(new URL('./fixtures/homepage-news.json', import.meta.url), 'utf8'));
 
 test.describe('homepage', () => {
   test.beforeEach(async ({ page }) => {
