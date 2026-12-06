@@ -13,7 +13,7 @@ description: Use when changing or testing the RIM Smolyan museum website, especi
 
 ## Verify the behavior
 
-- **Component or state logic:** run the nearest Vitest suite from the repository root, for example `npm run test:run -- newsSlice`. Use `npm run test:run` for the full unit suite.
+- **Component or state logic:** run the nearest Vitest suite from the repository root, for example `npm run test:unit -- newsSlice`. Use `npm run test:unit` for the full unit suite.
 - **Navigation or layout:** use a spec in `e2e/`. Import `test` and `expect` from `./support/test.js` so the test cannot silently rely on live WordPress data. If a new request is needed, register its mock before navigation; use `mockPost` or `mockCategoryPosts` for scenario-specific responses.
 - **WordPress data:** if the response shape consumed by `src/store/` or `src/api/` changes, update the corresponding fixture in `e2e/fixtures/` and any matching Vitest fixture to reflect the new shape.
 - **Breakpoints:** use `setViewportWidth` from `e2e/support/layout.js` so the test exercises the intended CSS width on Windows WebKit. Call `waitForFonts` before measuring text-dependent geometry.
