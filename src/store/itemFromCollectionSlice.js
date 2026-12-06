@@ -3,6 +3,7 @@ import streams from '../api/streams';
 
 export const fetchItemFromCollection = createAsyncThunk(
   'itemFromCollection/fetch',
+  /** @param {string} urlSlug */
   async (urlSlug, { rejectWithValue }) => {
     try {
       const response = await streams.get(

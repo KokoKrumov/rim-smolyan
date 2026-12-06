@@ -3,6 +3,7 @@ import streams from '../api/streams';
 
 export const fetchExhibitionArticle = createAsyncThunk(
   'exhibitionArticle/fetchArticle',
+  /** @param {string} slug */
   async (slug, { rejectWithValue }) => {
     try {
       const response = await streams.get(

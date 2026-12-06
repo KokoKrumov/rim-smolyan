@@ -3,6 +3,7 @@ import streams from '../api/streams';
 
 export const fetchCollectionsMain = createAsyncThunk(
   'collections/fetchMain',
+  /** @param {number | string} parent */
   async (parent) => {
     const response = await streams.get(
       `/categories?parent=${parent}&_fields=id,name,slug,description&page=1&per_page=100`
@@ -13,6 +14,7 @@ export const fetchCollectionsMain = createAsyncThunk(
 
 export const fetchCollectionsVirtual = createAsyncThunk(
   'collections/fetchVirtual',
+  /** @param {number | string} parent */
   async (parent) => {
     const response = await streams.get(
       `/categories?parent=${parent}&_fields=id,name,slug,description&page=1&per_page=100`
@@ -23,6 +25,7 @@ export const fetchCollectionsVirtual = createAsyncThunk(
 
 export const fetchCollectionDescription = createAsyncThunk(
   'collections/fetchDescription',
+  /** @param {string} collectionSlug */
   async (collectionSlug, { rejectWithValue }) => {
     try {
       const response = await streams.get(

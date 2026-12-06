@@ -88,6 +88,9 @@ npm run test:unit:coverage
 npm run test:all                  # unit тестове, след това e2e тестове
 ```
 
+Vitest тестовете са написани на TypeScript (`.ts` или `.tsx` при JSX).
+`npm run test:unit` първо проверява типовете чрез `tsconfig.unit.json`; JavaScript файловете на приложението
+остават достъпни за тестовете по време на постепенното мигриране.
 Тестовете за Redux Toolkit и съвместимите Redux actions са съответно в `src/store/__tests__/` и `src/actions/__tests__/`.
 
 ### End-to-end тестове (Playwright)
