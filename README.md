@@ -81,9 +81,11 @@ npm run build
 ## 🧪 Тестове
 
 ```bash
-npm run test:run
-npm run test:run -- store actions
-npm run test:coverage
+npm run test:unit                 # Vitest unit/component тестове
+npm run test:unit -- store actions
+npm run test:unit:watch           # Vitest в watch режим
+npm run test:unit:coverage
+npm run test:all                  # unit тестове, след това e2e тестове
 ```
 
 Тестовете за Redux Toolkit и съвместимите Redux actions са съответно в `src/store/__tests__/` и `src/actions/__tests__/`.

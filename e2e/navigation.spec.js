@@ -29,8 +29,12 @@ test.describe('navigation scrollbars', () => {
 
         if (width < 1200) {
           await page.getByRole('button', { name: 'Toggle navigation' }).click();
+          // Clicks landing during the collapse animation are sometimes lost; Bootstrap adds `show` once it ends.
+          await expect(page.locator('header .navbar-collapse')).toHaveClass(/\bshow\b/);
         }
-        await page.locator('header').getByRole('button', { name: messages['menu.about-us'], exact: true }).click();
+        const aboutUs = page.locator('header').getByRole('button', { name: messages['menu.about-us'], exact: true });
+        await aboutUs.click();
+        await expect(aboutUs).toHaveAttribute('aria-expanded', 'true');
         await page.locator('header a[href="/prices"]').click();
         await expect(page).toHaveURL('/prices');
         await expect(page.locator('#prices-content')).toBeVisible();
