@@ -234,7 +234,6 @@ class NewsPage extends Component {
   componentWillUnmount() {
     this.newsRequest = null;
     this.observer.disconnect();
-    document.body.style.overflow = "scroll";
   }
 
   render() {

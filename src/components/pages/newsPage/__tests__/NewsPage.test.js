@@ -205,6 +205,16 @@ describe('NewsPage', () => {
     expect(observer.disconnect).toHaveBeenCalledOnce();
   });
 
+  it.each(['', 'auto', 'hidden'])('preserves document overflow "%s" when leaving the news page', (overflow) => {
+    streams.get.mockResolvedValue({ data: [] });
+    document.body.style.overflow = overflow;
+    const { unmount } = renderNewsPage();
+
+    unmount();
+
+    expect(document.body.style.overflow).toBe(overflow);
+  });
+
   it('does not advance pagination while the first page is pending', async () => {
     const firstPage = deferred();
     streams.get.mockImplementation((url) => (
