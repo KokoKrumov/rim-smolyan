@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import { selectRoutes, selectServices } from "../../../store/selectors";
 import { connect } from "react-redux";
 import { withIntl } from "../../../utilities/withIntl";
 import HeroInner from "../../hero/HeroInner";
@@ -13,41 +14,21 @@ import Spinner from "react-bootstrap/Spinner";
 
 class Services extends Component {
   state = {
-    routes: null,
-    services: null,
-  };
-
-  fetchRoutes = () => {
-    if (
-      this.props &&
-      this.props.routes &&
-      this.props.routes !== this.state.routes
-    ) {
-      this.props.fetchRoutes().then(() => {
-        this.setState({ routes: this.props.routes });
-      });
-    }
-  };
-
-  fetchServices = () => {
-    if (
-      this.props &&
-      this.props.services &&
-      this.props.services !== this.state.services
-    ) {
-      this.props.fetchServices().then(() => {
-        this.setState({ services: this.props.services });
-      });
-    }
+    routesLoaded: false,
+    servicesLoaded: false,
   };
 
   componentDidMount() {
-    this.fetchRoutes();
-    this.fetchServices();
+    this.props.fetchRoutes().then(() => {
+      this.setState({ routesLoaded: true });
+    });
+    this.props.fetchServices().then(() => {
+      this.setState({ servicesLoaded: true });
+    });
   }
 
   render() {
-    const { intl } = this.props;
+    const { intl, routes, services } = this.props;
     return (
       <div className="services-page">
         <HeroInner title={"services"} />
@@ -86,8 +67,8 @@ class Services extends Component {
                       }}
                     />
                     <ul>
-                      {this.state.routes ? (
-                        this.state.routes.map((item) => {
+                      {this.state.routesLoaded ? (
+                        routes.map((item) => {
                           return (
                             <li className="routes-list__item" key={item.id}>
                               <h5 className="h5__sub routes-list__item-title">
@@ -172,8 +153,8 @@ class Services extends Component {
               <Row>
                 <Col xs={12}>
                   <ul className="list-services col-count-3">
-                    {this.state.services ? (
-                      this.state.services.map((item) => {
+                    {this.state.servicesLoaded ? (
+                      services.map((item) => {
                         return (
                           <li className="list-services__item" key={item.id}>
                             {item.title};
@@ -207,8 +188,8 @@ class Services extends Component {
 }
 
 const mapStateToProps = (state) => ({
-  routes: Object.values(state.routes),
-  services: Object.values(state.services),
+  routes: selectRoutes(state),
+  services: selectServices(state),
 });
 
 export default withIntl(

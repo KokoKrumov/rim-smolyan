@@ -73,6 +73,7 @@
     }
 
     .list-services__item {
+        break-inside: avoid;
         margin-bottom: 1.25rem;
         font-family: $font-acari-bold;
         @include font-size(17px);
