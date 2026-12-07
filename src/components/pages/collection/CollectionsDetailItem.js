@@ -322,6 +322,7 @@ function CollectionsDetailItem({
             src: media ? media.source_url : noImage,
           }]}
           plugins={[Zoom]}
+          carousel={{ finite: true }}
           zoom={{ maxZoomPixelRatio: 4, scrollToZoom: true }}
           render={{ buttonPrev: () => null, buttonNext: () => null }}
         />
