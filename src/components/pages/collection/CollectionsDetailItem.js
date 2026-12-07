@@ -163,7 +163,7 @@ function CollectionsDetailItem({
         <main>
           <section className="position-relative">
             {isDesktopResolution && (
-              <CollectionItemsArrowNavigation currentItem={item} />
+              <CollectionItemsArrowNavigation currentItem={item} keyboardDisabled={lightboxOpen} />
             )}
 
             <Container>
@@ -310,7 +310,7 @@ function CollectionsDetailItem({
           </section>
           {!isDesktopResolution && (
             <section>
-              <CollectionItemsArrowNavigationBottomFixed currentItem={item} />
+              <CollectionItemsArrowNavigationBottomFixed currentItem={item} keyboardDisabled={lightboxOpen} />
             </section>
           )}
         </main>
@@ -322,6 +322,7 @@ function CollectionsDetailItem({
             src: media ? media.source_url : noImage,
           }]}
           plugins={[Zoom]}
+          carousel={{ finite: true }}
           zoom={{ maxZoomPixelRatio: 4, scrollToZoom: true }}
           render={{ buttonPrev: () => null, buttonNext: () => null }}
         />
