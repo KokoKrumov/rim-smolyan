@@ -6,11 +6,13 @@ import { connect } from "react-redux";
 import navigationCollectionItems from "../../../utilities/navigationCollectionItems";
 import { slugSanitize, replaceSlugInPath } from "../../../utilities/browser";
 import { featuredImageProps } from "../../../utilities/featuredImageProps";
+import { useArrowKeyNavigation } from "../../../utilities/useArrowKeyNavigation";
 import { useParams, useLocation, Link } from "react-router-dom";
 
 function CollectionItemsArrowNavigation({
   collection,
   currentItem,
+  keyboardDisabled = false,
 }) {
   const { type: collectionName } = useParams();
   const location = useLocation();
@@ -38,6 +40,20 @@ function CollectionItemsArrowNavigation({
 
   const generateHref = (item) =>
     replaceSlugInPath(location.pathname, item.slug);
+
+  const hasNavItems = Boolean(
+    navItems.prevIndex &&
+    navItems.nextItem &&
+    Object.keys(navItems.prevIndex).length !== 0 &&
+    Object.keys(navItems.nextItem).length !== 0
+  );
+
+  useArrowKeyNavigation({
+    prevHref: hasNavItems ? generateHref(navItems.prevIndex) : null,
+    nextHref: hasNavItems ? generateHref(navItems.nextItem) : null,
+    state: { keepPreviousItem: true, previousItem: currentItem },
+    disabled: keyboardDisabled,
+  });
 
   function ItemPreview({ className, item, side }) {
     const media = item?._embedded?.["wp:featuredmedia"]?.[0];
@@ -75,12 +91,7 @@ function CollectionItemsArrowNavigation({
     }
   }
 
-  if (
-    navItems.prevIndex &&
-    navItems.nextItem &&
-    Object.keys(navItems.prevIndex).length !== 0 &&
-    Object.keys(navItems.nextItem).length !== 0
-  ) {
+  if (hasNavItems) {
     return (
       <div className="collection-items-arrow-navigation">
         <Link

@@ -536,4 +536,54 @@ describe('CollectionsDetailItem', () => {
       'https://example.test/chalice.jpg'
     );
   });
+
+  it.each([true, false])('navigates between items with the keyboard arrows (desktop: %s)', async (desktop) => {
+    const { promise: request, resolve: resolveRequest } = Promise.withResolvers<{ data: unknown }>();
+    mockStreamsGet.mockImplementation((url) => {
+      if (url.startsWith('/posts?slug=vase')) return Promise.resolve({ data: [vase] });
+      if (url.startsWith('/posts?slug=chalice')) return request;
+      if (url.startsWith('/posts?slug=plate')) return Promise.resolve({ data: [previous] });
+      throw new Error(`Unexpected request: ${url}`);
+    });
+    const user = userEvent.setup();
+    const { container } = renderDetail({ desktop, collection: [previous, vase, next] });
+    await screen.findByRole('heading', { name: 'Ancient vase', level: 2 });
+    await waitFor(() => {
+      expect(container.querySelector(desktop
+        ? '.collection-items-arrow-navigation'
+        : '.collection-items-arrow-navigation_bottom')).toBeInTheDocument();
+    });
+
+    await user.keyboard('{ArrowRight}');
+    expect(window.location.pathname).toBe('/main-collections/detail/ethnography/chalice');
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Ancient vase', level: 2 })).toBeInTheDocument();
+    await act(async () => {
+      resolveRequest({ data: [next] });
+      await request;
+    });
+    await screen.findByRole('heading', { name: 'Silver chalice', level: 2 });
+
+    await user.keyboard('{ArrowLeft}');
+    expect(window.location.pathname).toBe('/main-collections/detail/ethnography/vase');
+    expect(await screen.findByRole('heading', { name: 'Ancient vase', level: 2 })).toBeInTheDocument();
+  });
+
+  it('ignores the keyboard arrows while the lightbox is open or with modifier keys', async () => {
+    mockStreamsGet.mockResolvedValue({ data: [vase] });
+    const user = userEvent.setup();
+    const { container } = renderDetail({ collection: [previous, vase, next] });
+    await screen.findByRole('heading', { name: 'Ancient vase', level: 2 });
+    await waitFor(() => {
+      expect(container.querySelector('.collection-items-arrow-navigation .right-arrow')).toBeInTheDocument();
+    });
+
+    await user.keyboard('{Alt>}{ArrowLeft}{/Alt}{Shift>}{ArrowRight}{/Shift}');
+    expect(window.location.pathname).toBe('/main-collections/detail/ethnography/vase');
+
+    const image = screen.getByRole('img', { name: 'Ancient vase' });
+    await user.click(requireElement(image.closest('.collections-item__img__wrap')));
+    await user.keyboard('{ArrowRight}');
+    expect(window.location.pathname).toBe('/main-collections/detail/ethnography/vase');
+  });
 });

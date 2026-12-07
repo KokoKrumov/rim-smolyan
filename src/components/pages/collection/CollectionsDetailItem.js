@@ -163,7 +163,7 @@ function CollectionsDetailItem({
         <main>
           <section className="position-relative">
             {isDesktopResolution && (
-              <CollectionItemsArrowNavigation currentItem={item} />
+              <CollectionItemsArrowNavigation currentItem={item} keyboardDisabled={lightboxOpen} />
             )}
 
             <Container>
@@ -310,7 +310,7 @@ function CollectionsDetailItem({
           </section>
           {!isDesktopResolution && (
             <section>
-              <CollectionItemsArrowNavigationBottomFixed currentItem={item} />
+              <CollectionItemsArrowNavigationBottomFixed currentItem={item} keyboardDisabled={lightboxOpen} />
             </section>
           )}
         </main>
