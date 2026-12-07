@@ -112,7 +112,7 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: 'jsdom',
       globals: true,
-      setupFiles: './src/setupTests.js',
+      setupFiles: './src/setupTests.ts',
       include: ['src/**/*.{test,spec}.{js,jsx,ts,tsx}'],
       css: false,
       // Date helpers parse ISO dates as UTC; pin the zone so results don't depend on the machine
@@ -121,7 +121,7 @@ export default defineConfig(({ mode }) => {
         provider: 'v8',
         reporter: ['text', 'html', 'lcov'],
         include: ['src/**/*.{js,jsx,ts,tsx}'],
-        exclude: ['src/**/*.{test,spec}.{js,jsx,ts,tsx}', 'src/setupTests.js', 'src/**/*.d.ts'],
+        exclude: ['src/**/*.{test,spec}.{js,jsx,ts,tsx}', 'src/setupTests.ts', 'src/**/*.d.ts'],
       },
     },
   };

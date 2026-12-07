@@ -4,6 +4,7 @@ import streams from '../api/streams';
 // Internal thunk accepting a single object arg
 const _fetchExhibitions = createAsyncThunk(
   'exhibitions/fetchExhibitions',
+  /** @param {{ id: number | string, page?: number, number?: number }} params */
   async ({ id, page = 1, number = 100 }, { rejectWithValue }) => {
     try {
       const response = await streams.get(
