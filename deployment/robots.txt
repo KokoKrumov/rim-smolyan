@@ -2,3 +2,5 @@
 User-agent: *
 Disallow: /*.json$
 
+Sitemap: https://museumsmolyan.eu/sitemap.xml
+

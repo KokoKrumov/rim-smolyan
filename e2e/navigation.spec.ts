@@ -50,3 +50,25 @@ test.describe('navigation scrollbars', () => {
     }
   }
 });
+
+test('news filters, pagination, and article links are crawlable', async ({ page }) => {
+  await mockCategoryPosts(page, 'news-and-events', news);
+  await page.goto('/news-and-events');
+
+  const articleLink = page.getByRole('link', { name: news[0].title.rendered, exact: true });
+  await expect(articleLink).toBeVisible();
+  await expect(articleLink).not.toHaveAttribute('rel', /nofollow/);
+  await expect(page.getByRole('link', { name: 'Новини', exact: true })).toHaveAttribute('href', '/news');
+  const pageTwoLink = page.getByRole('link', { name: 'Страница 2', exact: true });
+  await expect(pageTwoLink).toHaveAttribute('href', '/news-and-events?page=2');
+
+  const pageTwoRequest = page.waitForRequest((request) => {
+    const url = new URL(request.url());
+    return url.pathname.endsWith('/posts')
+      && url.searchParams.get('categories') === '2'
+      && url.searchParams.get('page') === '2';
+  });
+  await pageTwoLink.click();
+  await pageTwoRequest;
+  await expect(page).toHaveURL('/news-and-events?page=2');
+});

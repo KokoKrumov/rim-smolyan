@@ -7,6 +7,7 @@ import { withIntl } from "../../../utilities/withIntl";
 import { withRouter } from "../../../utilities/withRouter";
 import NotFound from "../NotFound";
 import Spinner from "react-bootstrap/Spinner";
+import { updateArticleMetadata } from "../../../utilities/seo";
 class ExhibitionsDetailPage extends Component {
   state = {
     articleId: null,
@@ -33,6 +34,16 @@ class ExhibitionsDetailPage extends Component {
 
   componentDidMount() {
     this.fetchData();
+  }
+
+  componentDidUpdate(_prevProps, prevState) {
+    if (this.state.article && this.state.article !== prevState.article) {
+      updateArticleMetadata(
+        this.state.article,
+        this.props.location.pathname,
+        this.props.intl.locale,
+      );
+    }
   }
 
   setBreadcrumbs = () => {

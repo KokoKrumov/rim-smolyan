@@ -29,7 +29,7 @@ class Article extends Component {
                     to={`/${host}`}
                     itemProp="url"
                     target=""
-                    rel="noopener nofollow noreferrer"
+                    rel="noopener noreferrer"
                     dangerouslySetInnerHTML={{
                       __html: intl.formatMessage({
                         id: `${host}`,

@@ -73,6 +73,10 @@ npm run build:prod
 npm run build:staging
 ```
 
+Production and staging builds generate `build/sitemap.xml` from their configured
+WordPress API after Vite builds the site. The sitemap is a deployment artifact,
+not a tracked source file. The API must be reachable during these builds.
+
 ### Обикновен build
 ```bash
 npm run build

@@ -9,6 +9,7 @@ import { connect } from "react-redux";
 import { extractIdAndCategories } from "../../../utilities/browser";
 import { withIntl } from "../../../utilities/withIntl";
 import { withRouter } from "../../../utilities/withRouter";
+import { updateArticleMetadata } from "../../../utilities/seo";
 
 class NewsDetailPage extends Component {
   relatedNewsCategoryId = null;
@@ -132,7 +133,14 @@ class NewsDetailPage extends Component {
     this.fetchRelatedNews(categories);
   }
 
-  componentDidUpdate(prevProps) {
+  componentDidUpdate(prevProps, prevState) {
+    if (this.state.article && this.state.article !== prevState.article) {
+      updateArticleMetadata(
+        this.state.article,
+        this.props.location.pathname,
+        this.props.intl.locale,
+      );
+    }
     if (
       prevProps.categories !== this.props.categories &&
       this.props.categories.length > 0

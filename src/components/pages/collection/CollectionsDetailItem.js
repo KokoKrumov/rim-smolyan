@@ -18,6 +18,7 @@ import { connect } from "react-redux";
 import { withIntl } from "../../../utilities/withIntl";
 import { useMatchMedia } from "../../../utilities/useMatchMedia";
 import { featuredImageProps } from "../../../utilities/featuredImageProps";
+import { updatePageMetadata } from "../../../utilities/seo";
 
 function matchesRouteSlug(itemSlug, routeSlug) {
   if (typeof itemSlug !== "string") return false;
@@ -79,6 +80,24 @@ function CollectionsDetailItem({
     previousRouteItem ||
     (matchesRouteSlug(itemFomCollection?.slug, itemName) ? itemFomCollection : {});
   const item = loaded?.itemName === itemName ? loaded.item : storedItem;
+
+  useEffect(() => {
+    if (!item.title?.rendered) return;
+    const text = (value) => {
+      const element = document.createElement("div");
+      element.innerHTML = value || "";
+      return (element.textContent || "").replace(/\s+/g, " ").trim();
+    };
+    const title = text(item.title.rendered);
+    const description = text(item.excerpt?.rendered || item.content?.rendered);
+    updatePageMetadata({
+      title: `${title} | ${intl.formatMessage({ id: "headline" })}`,
+      description: Array.from(description || title).slice(0, 157).join(""),
+      canonical: location.pathname,
+      image: item._embedded?.["wp:featuredmedia"]?.[0]?.source_url,
+      type: "article",
+    });
+  }, [intl, item, location.pathname]);
 
   // Runs after the newly fetched item has rendered, so the image position is final
   useEffect(() => {

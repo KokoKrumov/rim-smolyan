@@ -15,9 +15,9 @@ vi.mock('../../../../api/streams', () => ({ default: { get: vi.fn() } }));
 const mockStreamsGet = vi.mocked(streams.get, { partial: true });
 
 const categories = [
-  { id: 10, slug: 'news-and-events', name: 'All' },
-  { id: 11, slug: 'news', name: 'News' },
-  { id: 12, slug: 'events', name: 'Events' },
+  { id: 10, slug: 'news-and-events', name: 'All', count: 30 },
+  { id: 11, slug: 'news', name: 'News', count: 20 },
+  { id: 12, slug: 'events', name: 'Events', count: 10 },
 ];
 
 const article = (slug: string, title: string) => ({
@@ -94,7 +94,7 @@ describe('NewsPage', () => {
     expect(screen.queryByRole('link', { name: 'Old story' })).not.toBeInTheDocument();
     expect(store.getState().news).toEqual({ 0: first });
     expect(mockStreamsGet).toHaveBeenCalledWith(expect.stringMatching(/categories=10&.*&page=1&per_page=10$/));
-    expect(screen.getByRole('button', { name: 'Всички' })).toHaveClass('active');
+    expect(screen.getByRole('link', { name: 'Всички' })).toHaveClass('active');
     expect(observer.options).toEqual({ root: null, rootMargin: '0px', threshold: 0.9 });
     expect(observer.observe).toHaveBeenCalledWith(expect.any(HTMLElement));
   });
@@ -109,16 +109,16 @@ describe('NewsPage', () => {
     renderNewsPage();
 
     expect(await screen.findByRole('link', { name: 'All story' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Новини' }));
+    await user.click(screen.getByRole('link', { name: 'Новини' }));
 
     expect(await screen.findByRole('link', { name: 'News story' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'All story' })).not.toBeInTheDocument();
     expect(window.location.pathname).toBe('/news');
-    expect(screen.getByRole('button', { name: 'Новини' })).toHaveClass('active');
+    expect(screen.getByRole('link', { name: 'Новини' })).toHaveClass('active');
     expect(mockStreamsGet).toHaveBeenCalledWith(expect.stringMatching(/categories=11&.*&page=1&per_page=10$/));
 
     const requestCount = mockStreamsGet.mock.calls.length;
-    await user.click(screen.getByRole('button', { name: 'Новини' }));
+    await user.click(screen.getByRole('link', { name: 'Новини' }));
     expect(mockStreamsGet).toHaveBeenCalledTimes(requestCount);
   });
 
@@ -128,6 +128,7 @@ describe('NewsPage', () => {
       if (url.includes('page=2&per_page=10')) return Promise.resolve({ data: [article('second', 'Second story')] });
       throw new Error(`Unexpected request: ${url}`);
     });
+
     renderNewsPage();
 
     expect(await screen.findByRole('link', { name: 'First story' })).toBeInTheDocument();
@@ -137,6 +138,19 @@ describe('NewsPage', () => {
     expect(await screen.findByRole('link', { name: 'Second story' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'First story' })).toBeInTheDocument();
     expect(mockStreamsGet).toHaveBeenCalledWith(expect.stringMatching(/categories=10&.*&page=2&per_page=10$/));
+  });
+
+  it('loads the requested query page and exposes crawlable page links', async () => {
+    mockStreamsGet.mockResolvedValue({ data: [article('page-two', 'Page two')] });
+    renderNewsPage({ path: '/news?page=2' });
+
+    expect(await screen.findByRole('link', { name: 'Page two' })).toBeInTheDocument();
+    expect(mockStreamsGet).toHaveBeenCalledWith(
+      expect.stringMatching(/categories=11&.*&page=2&per_page=10$/),
+    );
+    expect(screen.getByRole('link', { name: 'Страница 1' })).toHaveAttribute('href', '/news');
+    expect(screen.getByRole('link', { name: 'Страница 2' })).toHaveAttribute('href', '/news?page=2');
+    expect(screen.getByRole('link', { name: 'Страница 2' })).toHaveAttribute('aria-current', 'page');
   });
 
   it('uses Redux categories when no categories are cached', async () => {
@@ -167,7 +181,7 @@ describe('NewsPage', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     renderNewsPage({
       path: '/news',
-      initialCategories: [{ id: 8, slug: 'exhibitions', name: 'Exhibitions' }],
+      initialCategories: [{ id: 8, slug: 'exhibitions', name: 'Exhibitions', count: 0 }],
     });
 
     expect(mockStreamsGet).not.toHaveBeenCalled();
@@ -179,7 +193,7 @@ describe('NewsPage', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { store } = renderNewsPage({ path: '/news', storedCategories: false, initialCategories: [] });
     act(() => store.dispatch(fetchCategories.fulfilled(
-      [{ id: 8, slug: 'exhibitions', name: 'Exhibitions' }],
+      [{ id: 8, slug: 'exhibitions', name: 'Exhibitions', count: 0 }],
       'request',
     )));
 

@@ -15,6 +15,7 @@ import { extractIdAndCategories } from "../../../utilities/browser";
 import heroImage from "../../../assets/images/baseHero.jpg";
 import { isEqual } from "lodash";
 import { withRouter } from "../../../utilities/withRouter";
+import { Link } from "react-router-dom";
 
 class NewsPage extends Component {
   newsRequest = null;
@@ -52,10 +53,6 @@ class NewsPage extends Component {
     newsError: false,
     isLoading: false,
   };
-
-  fetchArticles(href) {
-    this.props.navigate(href);
-  }
 
   fetchData = (slug, page, per_page, listFrom, props, propsCategories) => {
     const { slugId, categories } = extractIdAndCategories(
@@ -146,11 +143,12 @@ class NewsPage extends Component {
     // this.setState({listOfNewsAndEvents: this.props.news})
 
     const { location } = this.props;
+    const requestedPage = this.getRequestedPage(location.search);
     // react can't update when there are changes in storage,
     // however, the storage contains "categories" from the first load,
     // so we have to check the storage when component is mounting
     if (this.props.categories.length > 0) {
-      this.fetchData(location.pathname, this.state.page, 10, "props", this.props, this.props.categories);
+      this.fetchData(location.pathname, requestedPage, 10, "props", this.props, this.props.categories);
     } else if (
       sessionStorage.getItem("categories") &&
       !isEqual(
@@ -160,7 +158,7 @@ class NewsPage extends Component {
     ) {
       this.fetchData(
         location.pathname,
-        this.state.page,
+        requestedPage,
         10,
         "storage",
         this.props,
@@ -182,13 +180,18 @@ class NewsPage extends Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (prevProps.location.pathname !== this.props.location.pathname) {
+    const pathChanged = prevProps.location.pathname !== this.props.location.pathname;
+    const pageChanged =
+      this.getRequestedPage(prevProps.location.search) !==
+      this.getRequestedPage(this.props.location.search);
+    if (pathChanged || pageChanged) {
       this.newsRequest = null;
+      const requestedPage = pathChanged ? 1 : this.getRequestedPage(this.props.location.search);
       this.setState({ page: 1, news: [], newsError: false, isLoading: false }, () => {
         const categories = this.props.categories.length > 0
           ? this.props.categories
           : this.state.categories;
-        this.fetchData(this.props.location.pathname, 1, 10, "props", this.props, categories);
+        this.fetchData(this.props.location.pathname, requestedPage, 10, "props", this.props, categories);
       });
       return;
     }
@@ -231,6 +234,17 @@ class NewsPage extends Component {
 
   }
 
+  getRequestedPage(search) {
+    const page = Number(new URLSearchParams(search).get("page"));
+    return Number.isInteger(page) && page > 1 ? page : 1;
+  }
+
+  getPageCount() {
+    const categorySlug = this.props.location.pathname.replace(/^\/|\/$/g, "");
+    const category = this.state.categories.find((item) => item.slug === categorySlug);
+    return Math.ceil((Number(category?.count) || 0) / 10);
+  }
+
   componentWillUnmount() {
     this.newsRequest = null;
     this.observer.disconnect();
@@ -250,22 +264,18 @@ class NewsPage extends Component {
                   defaultActiveKey="/news-and-events"
                   className="nae__filter__wrap flex-row justify-content-around justify-content-lg-start flex-lg-column"
                 >
-                  {this.navLinks.map((link) => {
-                    return (
+                  {this.navLinks.map((link) => (
                       <Nav.Link
+                        as={Link}
+                        to={link.href}
                         active={location.pathname === link.href}
                         key={link.label}
                         eventKey={link.eventKey}
-                        onClick={() => {
-                          location.pathname !== link.href &&
-                            this.fetchArticles(link.href);
-                        }}
                         className={link.className}
                       >
                         {link.label}
                       </Nav.Link>
-                    );
-                  })}
+                    ))}
                 </Nav>
               </Col>
               <Col lg={9}>
@@ -282,6 +292,30 @@ class NewsPage extends Component {
                         role="status"
                       />
                     </div>
+                  )}
+                  {this.getPageCount() > 1 && (
+                    <nav
+                      aria-label="Страници с новини"
+                      className="news-pagination d-flex flex-wrap gap-2 mt-4"
+                    >
+                      {Array.from({ length: this.getPageCount() }, (_, index) => {
+                        const page = index + 1;
+                        const to = page === 1
+                          ? location.pathname
+                          : `${location.pathname}?page=${page}`;
+                        return (
+                          <Link
+                            key={page}
+                            to={to}
+                            aria-current={this.state.page === page ? "page" : undefined}
+                            aria-label={`Страница ${page}`}
+                            className="news-pagination__link btn btn-outline-secondary"
+                          >
+                            {page}
+                          </Link>
+                        );
+                      })}
+                    </nav>
                   )}
                 </div>
                 <div ref={(loadingRef) => (this.loadingRef = loadingRef)} />

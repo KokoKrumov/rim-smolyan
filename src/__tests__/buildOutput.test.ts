@@ -105,7 +105,7 @@ describe('build HTML entry', () => {
 
     const php = await readFile(path.join(deploymentDir, 'index.php'), 'utf8');
     expect(php).toBe(await readFile(path.join(publicDir, 'index.php'), 'utf8'));
-    expect(php).toContain("include('react.html')");
+    expect(php).toContain("include __DIR__ . '/react.html'");
     await expect(stat(path.join(deploymentDir, 'react.html'))).resolves.toBeDefined();
     await expect(stat(path.join(deploymentDir, 'router.php'))).rejects.toMatchObject({ code: 'ENOENT' });
     await expect(stat(path.join(deploymentDir, 'rim-building-images.json'))).resolves.toBeDefined();
