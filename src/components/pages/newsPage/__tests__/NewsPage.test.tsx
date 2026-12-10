@@ -1,5 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { Provider } from 'react-redux';
@@ -148,9 +148,23 @@ describe('NewsPage', () => {
     expect(mockStreamsGet).toHaveBeenCalledWith(
       expect.stringMatching(/categories=11&.*&page=2&per_page=10$/),
     );
-    expect(screen.getByRole('link', { name: 'Страница 1' })).toHaveAttribute('href', '/news');
-    expect(screen.getByRole('link', { name: 'Страница 2' })).toHaveAttribute('href', '/news?page=2');
-    expect(screen.getByRole('link', { name: 'Страница 2' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Page 1' })).toHaveAttribute('href', '/news');
+    expect(screen.getByRole('link', { name: 'Page 2' })).toHaveAttribute('href', '/news?page=2');
+    expect(screen.getByRole('link', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('links only the first, last and neighbouring pages of a long listing', async () => {
+    mockStreamsGet.mockResolvedValue({ data: [article('page-twelve', 'Page twelve')] });
+    renderNewsPage({
+      path: '/news?page=12',
+      storedCategories: false,
+      initialCategories: categories.map((category) => ({ ...category, count: 460 })),
+    });
+
+    expect(await screen.findByRole('link', { name: 'Page twelve' })).toBeInTheDocument();
+    const pagination = screen.getByRole('navigation', { name: 'News pages' });
+    expect(within(pagination).getAllByRole('link').map((link) => link.textContent))
+      .toEqual(['1', '10', '11', '12', '13', '14', '46']);
   });
 
   it('uses Redux categories when no categories are cached', async () => {

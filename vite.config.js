@@ -2,7 +2,7 @@
 import { defineConfig, loadEnv, transformWithOxc } from 'vite';
 import react from '@vitejs/plugin-react';
 import { existsSync } from 'node:fs';
-import { rename } from 'node:fs/promises';
+import { readFile, rename } from 'node:fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -24,6 +24,29 @@ function jsxPlugin() {
   };
 }
 
+// Writes build/seo.json: the page metadata shared with the React app, plus the site and
+// API URLs of this build. public/index.php and scripts/generate-sitemap.js read it.
+function seoDataPlugin(env) {
+  return {
+    name: 'emit-seo-data',
+    async generateBundle() {
+      const pages = JSON.parse(
+        await readFile(path.join(__dirname, 'src/utilities/seoPages.json'), 'utf8'),
+      );
+      const apiUrl = env.VITE_API_URL || '//api.museumsmolyan.eu/wp-json/wp/v2';
+      this.emitFile({
+        type: 'asset',
+        fileName: 'seo.json',
+        source: JSON.stringify({
+          siteUrl: `https://${env.VITE_DOMAIN || 'museumsmolyan.eu'}`,
+          apiUrl: apiUrl.startsWith('//') ? `https:${apiUrl}` : apiUrl,
+          ...pages,
+        }),
+      });
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, path.resolve(__dirname, 'environments'), '');
 
@@ -31,6 +54,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       jsxPlugin(),
       react(),
+      seoDataPlugin(env),
       {
         name: 'rename-build-html',
         async writeBundle({ dir }) {

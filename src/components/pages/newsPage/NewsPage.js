@@ -15,6 +15,7 @@ import { extractIdAndCategories } from "../../../utilities/browser";
 import heroImage from "../../../assets/images/baseHero.jpg";
 import { isEqual } from "lodash";
 import { withRouter } from "../../../utilities/withRouter";
+import { withIntl } from "../../../utilities/withIntl";
 import { Link } from "react-router-dom";
 
 class NewsPage extends Component {
@@ -245,13 +246,25 @@ class NewsPage extends Component {
     return Math.ceil((Number(category?.count) || 0) / 10);
   }
 
+  // First, last and the pages around the current one; null marks a gap.
+  getPageLinks() {
+    const pageCount = this.getPageCount();
+    const links = [];
+    for (let page = 1; page <= pageCount; page++) {
+      if (page !== 1 && page !== pageCount && Math.abs(page - this.state.page) > 2) continue;
+      if (links.length > 0 && page - links[links.length - 1] > 1) links.push(null);
+      links.push(page);
+    }
+    return links;
+  }
+
   componentWillUnmount() {
     this.newsRequest = null;
     this.observer.disconnect();
   }
 
   render() {
-    const { location } = this.props;
+    const { location, intl } = this.props;
     return (
       <div className="home-page__wrap">
         <HeroInner title={"news-and-events"} subtitle={""} />
@@ -295,11 +308,13 @@ class NewsPage extends Component {
                   )}
                   {this.getPageCount() > 1 && (
                     <nav
-                      aria-label="Страници с новини"
-                      className="news-pagination d-flex flex-wrap gap-2 mt-4"
+                      aria-label={intl.formatMessage({ id: "news-pagination" })}
+                      className="news-pagination d-flex flex-wrap align-items-center gap-2 mt-4"
                     >
-                      {Array.from({ length: this.getPageCount() }, (_, index) => {
-                        const page = index + 1;
+                      {this.getPageLinks().map((page, index) => {
+                        if (page === null) {
+                          return <span key={`gap-${index}`} aria-hidden="true">…</span>;
+                        }
                         const to = page === 1
                           ? location.pathname
                           : `${location.pathname}?page=${page}`;
@@ -308,7 +323,7 @@ class NewsPage extends Component {
                             key={page}
                             to={to}
                             aria-current={this.state.page === page ? "page" : undefined}
-                            aria-label={`Страница ${page}`}
+                            aria-label={intl.formatMessage({ id: "news-pagination-page" }, { page })}
                             className="news-pagination__link btn btn-outline-secondary"
                           >
                             {page}
@@ -334,7 +349,7 @@ const mapStateToProps = (state) => {
   };
 };
 
-export default withRouter(connect(mapStateToProps, {
+export default withRouter(withIntl(connect(mapStateToProps, {
   fetchNews,
   resetFetchNews,
-})(NewsPage));
+})(NewsPage)));

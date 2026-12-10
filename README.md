@@ -77,6 +77,12 @@ Production and staging builds generate `build/sitemap.xml` from their configured
 WordPress API after Vite builds the site. The sitemap is a deployment artifact,
 not a tracked source file. The API must be reachable during these builds.
 
+Page titles, descriptions and route rules live in `src/utilities/seoPages.json`. The React
+app imports that file, and every build writes it to `build/seo.json` together with the
+site and API URLs of the build. `public/index.php` reads `seo.json` to set the HTTP status
+and `<head>` metadata, and the sitemap script reads it for the static pages, so a new page
+only needs to be added in one place.
+
 ### Обикновен build
 ```bash
 npm run build
@@ -96,6 +102,7 @@ Vitest тестовете са написани на TypeScript (`.ts` или `.
 `npm run test:unit` първо проверява типовете чрез `tsconfig.unit.json`; JavaScript файловете на приложението
 остават достъпни за тестовете по време на постепенното мигриране.
 Тестовете за Redux Toolkit и съвместимите Redux actions са съответно в `src/store/__tests__/` и `src/actions/__tests__/`.
+`src/__tests__/phpEntry.test.ts` изпълнява `public/index.php` с вградения PHP сървър и се пропуска, ако на машината няма PHP с cURL.
 
 ### End-to-end тестове (Playwright)
 

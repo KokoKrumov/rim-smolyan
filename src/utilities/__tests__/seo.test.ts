@@ -20,6 +20,23 @@ describe('SEO metadata', () => {
     });
   });
 
+  it('resolves route aliases and trailing slashes to their page', () => {
+    const intl = { formatMessage: ({ id }: { id: string }) => id };
+
+    expect(getPageMetadata('/about-us/team', '', 'bg', intl)).toMatchObject({
+      title: 'За музея | Регионален исторически музей – Смолян',
+      canonical: '/about-us',
+    });
+    expect(getPageMetadata('/news/', '', 'bg', intl)).toMatchObject({
+      title: 'Новини | Регионален исторически музей – Смолян',
+      canonical: '/news',
+    });
+    expect(getPageMetadata('/missing', '', 'bg', intl)).toMatchObject({
+      canonical: '/missing',
+      robots: 'noindex',
+    });
+  });
+
   it('sets canonical, social metadata, and robots directives', () => {
     updatePageMetadata({
       title: 'Not found',

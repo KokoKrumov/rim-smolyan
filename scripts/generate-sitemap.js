@@ -2,25 +2,12 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const mode = process.argv[2] || 'prod';
-if (!['prod', 'staging'].includes(mode)) {
-  throw new Error(`Unsupported sitemap environment: ${mode}`);
-}
-
-const envText = await readFile(path.join(root, 'environments', `.env.${mode}`), 'utf8');
-const env = Object.fromEntries(
-  envText
-    .split(/\r?\n/)
-    .map((line) => line.match(/^\s*(VITE_[A-Z0-9_]+)\s*=\s*(.*?)\s*$/))
-    .filter(Boolean)
-    .map(([, key, value]) => [key, value.replace(/^(['"])(.*)\1$/, '$2')]),
-);
-const apiRoot = new URL(
-  env.VITE_API_URL.startsWith('//') ? `https:${env.VITE_API_URL}` : env.VITE_API_URL,
-);
+// Runs after `vite build`, which writes the site URL, API URL and static pages to build/seo.json.
+const buildDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'build');
+const seo = JSON.parse(await readFile(path.join(buildDir, 'seo.json'), 'utf8'));
+const apiRoot = new URL(seo.apiUrl);
 apiRoot.pathname = `${apiRoot.pathname.replace(/\/+$/, '')}/`;
-const siteRoot = `https://${env.VITE_DOMAIN}`;
+const siteRoot = seo.siteUrl;
 
 async function getAll(endpoint, params) {
   const firstUrl = new URL(endpoint, apiRoot);
@@ -63,30 +50,7 @@ function xmlEscape(value) {
     .replaceAll("'", '&apos;');
 }
 
-const staticPaths = [
-  '/',
-  '/funds',
-  '/collections',
-  '/main-collections',
-  '/virtual-collections',
-  '/exhibitions',
-  '/news-and-events',
-  '/news',
-  '/events',
-  '/about-us',
-  '/museum-games',
-  '/museum-games/regulation',
-  '/services',
-  '/prices',
-  '/contact-us',
-  '/support-us',
-  '/administrative',
-  '/privacy-policy',
-  '/terms',
-  '/house-museum-laszlo-nagy',
-];
-
-const categories = await getAll('categories', { _fields: 'id,slug,parent,count' });
+const categories = await getAll('categories', { _fields: 'id,slug,parent' });
 const byId = new Map(categories.map((category) => [category.id, category]));
 const roots = new Map(
   ['news-and-events', 'exhibitions', 'main-collections', 'virtual-collections']
@@ -124,24 +88,30 @@ for (const category of uniqueRelevantCategories) {
   for (const post of posts) postsById.set(post.id, post);
 }
 
-function categoryRootAndType(post) {
-  let untypedCollectionRoot;
+// Same rule as public/index.php and articleCanonicalPath() in src/utilities/seo.js:
+// a collection item keeps its collection URL and an exhibition post is not listed as news.
+function postPath(post) {
+  const slug = normalizedSlug(post.slug);
+  let isExhibition = false;
+  let isNews = false;
   for (const id of post.categories || []) {
     let category = byId.get(id);
     let directChild;
     while (category) {
       if (['main-collections', 'virtual-collections'].includes(category.slug)) {
-        if (directChild) return { root: category.slug, type: directChild.slug };
-        untypedCollectionRoot = untypedCollectionRoot || { root: category.slug };
+        if (directChild) {
+          return `/${category.slug}/detail/${normalizedSlug(directChild.slug)}/${slug}`;
+        }
         break;
       }
-      if (category.slug === 'exhibitions') return { root: 'exhibitions' };
-      if (category.slug === 'news-and-events') return { root: 'news-and-events' };
+      if (category.slug === 'exhibitions') isExhibition = true;
+      if (category.slug === 'news-and-events') isNews = true;
       directChild = category;
       category = category.parent ? byId.get(category.parent) : null;
     }
   }
-  return untypedCollectionRoot || null;
+  if (isExhibition) return `/exhibitions/${slug}`;
+  return isNews ? `/news-and-events/${slug}` : null;
 }
 
 const urls = new Map();
@@ -155,21 +125,12 @@ function addUrl(urlPath, modified) {
   }
 }
 
-for (const urlPath of staticPaths) addUrl(urlPath);
+for (const urlPath of Object.keys(seo.pages)) addUrl(urlPath);
 
 for (const post of postsById.values()) {
   if (!post.slug) continue;
-  const route = categoryRootAndType(post);
-  if (!route) continue;
-  const slug = normalizedSlug(post.slug);
-  if (route.root === 'main-collections' || route.root === 'virtual-collections') {
-    if (!route.type) continue;
-    addUrl(`/${route.root}/detail/${normalizedSlug(route.type)}/${slug}`, post.modified_gmt);
-  } else if (route.root === 'exhibitions') {
-    addUrl(`/exhibitions/${slug}`, post.modified_gmt);
-  } else {
-    addUrl(`/news-and-events/${slug}`, post.modified_gmt);
-  }
+  const urlPath = postPath(post);
+  if (urlPath) addUrl(urlPath, post.modified_gmt);
 }
 
 for (const collectionRoot of ['main-collections', 'virtual-collections']) {
@@ -178,16 +139,6 @@ for (const collectionRoot of ['main-collections', 'virtual-collections']) {
       addUrl(`/${collectionRoot}/intro/${normalizedSlug(category.slug)}`);
     }
   }
-}
-
-for (const [slug, path] of [
-  ['news-and-events', '/news-and-events'],
-  ['news', '/news'],
-  ['events', '/events'],
-]) {
-  const category = categories.find((item) => item.slug === slug);
-  const pageCount = Math.ceil((Number(category?.count) || 0) / 10);
-  for (let page = 2; page <= pageCount; page++) addUrl(`${path}?page=${page}`);
 }
 
 const entries = [...urls].sort(([left], [right]) => left.localeCompare(right));
@@ -204,5 +155,5 @@ const xml = [
   '',
 ].join('\n');
 
-await writeFile(path.join(root, 'build', 'sitemap.xml'), xml, 'utf8');
+await writeFile(path.join(buildDir, 'sitemap.xml'), xml, 'utf8');
 console.log(`Generated build/sitemap.xml with ${entries.length} URLs for ${siteRoot}.`);
