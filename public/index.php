@@ -3,17 +3,19 @@
 // seo.json is written by the Vite build from src/utilities/seoPages.json.
 
 $seo = json_decode(file_get_contents(__DIR__ . '/seo.json'), true);
+// The initial HTML is in Bulgarian; React switches to English metadata when selected.
+$content = $seo['bg'];
 
 $path = rawurldecode(explode('?', $_SERVER['REQUEST_URI'] ?? '/', 2)[0]);
 $path = rtrim($path, '/') ?: '/';
 
 $status = 404;
-$meta = $seo['notFound'];
+$meta = $content['notFound'];
 $canonical = $path;
 $query = '';
 $image = $seo['siteUrl'] . '/images/share-image.jpg';
 
-$pagePath = isset($seo['pages'][$path]) ? $path : null;
+$pagePath = isset($content['pages'][$path]) ? $path : null;
 foreach ($seo['aliases'] as $alias) {
     if ($pagePath === null && preg_match('#' . $alias['pattern'] . '#u', $path)) {
         $pagePath = $alias['page'];
@@ -22,7 +24,7 @@ foreach ($seo['aliases'] as $alias) {
 }
 if ($pagePath !== null) {
     $status = 200;
-    $meta = $seo['pages'][$pagePath];
+    $meta = $content['pages'][$pagePath];
     $page = $_GET['page'] ?? '';
     if (in_array($pagePath, $seo['paginated'], true) && is_string($page) && preg_match('/^\d+$/', $page) && (int) $page > 1) {
         $query = '?page=' . (int) $page;
@@ -32,7 +34,7 @@ if ($pagePath !== null) {
     || preg_match('#^(/(?:main-collections|virtual-collections))/detail/[^/]+/[^/]+$#u', $path, $detail)
 ) {
     $status = 200;
-    $meta = $seo['pages'][$detail[1]];
+    $meta = $content['pages'][$detail[1]];
 }
 
 http_response_code($status);

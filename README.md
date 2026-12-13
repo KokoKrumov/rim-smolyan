@@ -95,9 +95,10 @@ Build файловете се записват в `build/`. Vite записва 
 
 Заглавията, описанията и правилата за canonical URL са в
 [`seoPages.json`](src/utilities/seoPages.json). За нова статична страница добавете
-маршрут в [`AppRoutes.js`](src/components/AppRoutes.js) и SEO записи в `pages`
-(български) и `en.pages` (английски). Vite записва SEO данните и URL адресите на
-сайта и API в `build/seo.json`.
+маршрут в [`AppRoutes.js`](src/components/AppRoutes.js) и SEO записи в `bg.pages`
+(български) и `en.pages` (английски). Двете секции `bg` и `en` имат еднаква структура
+(`siteName`, `notFound`, `pages`); `aliases` и `paginated` са общи за двата езика.
+Vite записва SEO данните и URL адресите на сайта и API в `build/seo.json`.
 
 PHP връща началния HTML с SEO данни на български. За разпознати URL адреси на статии
 и експонати връща HTTP 200 с данните на съответната секция, без заявка към WordPress.

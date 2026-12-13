@@ -14,7 +14,7 @@ beforeEach(() => {
   vi.mocked(readFile).mockResolvedValue(JSON.stringify({
     apiUrl: 'https://wordpress.test/wp-json/wp/v2',
     siteUrl,
-    pages: { '/': {} },
+    bg: { pages: { '/': {} } },
   }));
   fetchMock.mockRejectedValue(new Error('Unexpected WordPress request'));
   vi.stubGlobal('fetch', fetchMock);

@@ -36,7 +36,7 @@ describe('SEO metadata', () => {
   });
 
   it('provides English metadata for every static page', () => {
-    for (const route of Object.keys(seoPages.pages)) {
+    for (const route of Object.keys(seoPages.bg.pages)) {
       const english = getPageMetadata(route, '', 'en');
       const bulgarian = getPageMetadata(route, '', 'bg');
 

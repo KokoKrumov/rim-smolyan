@@ -127,7 +127,7 @@ function addUrl(urlPath, modified) {
   }
 }
 
-for (const urlPath of Object.keys(seo.pages)) addUrl(urlPath);
+for (const urlPath of Object.keys(seo.bg.pages)) addUrl(urlPath);
 
 for (const post of posts) {
   if (!post.slug) continue;

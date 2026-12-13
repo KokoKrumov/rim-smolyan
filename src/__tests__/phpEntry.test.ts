@@ -76,8 +76,8 @@ describe.skipIf(!hasPhp)('PHP entry', () => {
 
     expect(page).toMatchObject({
       status: 200,
-      title: seoPages.pages['/news'].title,
-      description: seoPages.pages['/news'].description,
+      title: seoPages.bg.pages['/news'].title,
+      description: seoPages.bg.pages['/news'].description,
       canonical: 'https://museum.test/news?page=12',
       image: 'https://museum.test/images/share-image.jpg',
       type: 'website',
@@ -89,7 +89,7 @@ describe.skipIf(!hasPhp)('PHP entry', () => {
     const page = await get(url);
 
     expect(page.status).toBe(404);
-    expect(page.title).toBe(seoPages.notFound.title);
+    expect(page.title).toBe(seoPages.bg.notFound.title);
     expect(page.headers.get('x-robots-tag')).toBe('noindex');
   });
 
@@ -106,7 +106,7 @@ describe.skipIf(!hasPhp)('PHP entry', () => {
       const page = await get(route);
 
       expect(page).toMatchObject({
-        ...seoPages.pages[section],
+        ...seoPages.bg.pages[section],
         status: 200,
         canonical: `https://museum.test${route}`,
         image: 'https://museum.test/images/share-image.jpg',

@@ -111,7 +111,7 @@ describe('build HTML entry', () => {
     expect(seo).toMatchObject({
       siteUrl: 'https://museumsmolyan.eu',
       apiUrl: 'https://api.museumsmolyan.eu/wp-json/wp/v2',
-      pages: { '/news': { title: expect.any(String), description: expect.any(String) } },
+      bg: { pages: { '/news': { title: expect.any(String), description: expect.any(String) } } },
     });
     await expect(stat(path.join(deploymentDir, 'router.php'))).rejects.toMatchObject({ code: 'ENOENT' });
     await expect(stat(path.join(deploymentDir, 'rim-building-images.json'))).resolves.toBeDefined();

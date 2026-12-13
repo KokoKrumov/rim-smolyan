@@ -96,7 +96,7 @@ function articleCanonicalPath(article, pathname) {
 }
 
 function localizedSeo(locale) {
-  return locale === 'en' ? seo.en : seo;
+  return locale === 'en' ? seo.en : seo.bg;
 }
 
 export function updateArticleMetadata(article, pathname, locale = 'bg') {
@@ -133,7 +133,7 @@ export function getPageMetadata(pathname, search, locale = 'bg') {
   if (ARTICLE_ROUTE.test(path) || COLLECTION_ITEM_ROUTE.test(path)) return null;
 
   const content = localizedSeo(locale);
-  const alias = seo.pages[path]
+  const alias = seo.bg.pages[path]
     ? undefined
     : seo.aliases.find(({ pattern }) => new RegExp(pattern).test(path));
   const route = alias ? alias.page : path;
