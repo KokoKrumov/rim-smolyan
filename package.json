@@ -1,6 +1,7 @@
 {
   "name": "rim-smolyan",
   "version": "1.11.3",
+  "license": "EUPL-1.2",
   "private": false,
   "type": "module",
   "engines": {
