@@ -83,6 +83,11 @@ site and API URLs of the build. `public/index.php` reads `seo.json` to set the H
 and `<head>` metadata, and the sitemap script reads it for the static pages, so a new page
 only needs to be added in one place.
 
+PHP serves article and collection-item URLs with HTTP 200 and section-level
+metadata, without querying WordPress. React loads the post, sets post-specific
+metadata, and handles missing content or API errors. Unknown routes still return
+HTTP 404.
+
 ### Обикновен build
 ```bash
 npm run build
@@ -102,7 +107,7 @@ Vitest тестовете са написани на TypeScript (`.ts` или `.
 `npm run test:unit` първо проверява типовете чрез `tsconfig.unit.json`; JavaScript файловете на приложението
 остават достъпни за тестовете по време на постепенното мигриране.
 Тестовете за Redux Toolkit и съвместимите Redux actions са съответно в `src/store/__tests__/` и `src/actions/__tests__/`.
-`src/__tests__/phpEntry.test.ts` изпълнява `public/index.php` с вградения PHP сървър и се пропуска, ако на машината няма PHP с cURL.
+`src/__tests__/phpEntry.test.ts` изпълнява `public/index.php` с вградения PHP сървър и се пропуска, ако на машината няма PHP.
 
 ### End-to-end тестове (Playwright)
 

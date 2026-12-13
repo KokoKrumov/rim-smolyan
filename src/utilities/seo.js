@@ -80,7 +80,7 @@ function truncateDescription(value) {
     : value;
 }
 
-// Same rule as public/index.php and scripts/generate-sitemap.js.
+// Same rule as scripts/generate-sitemap.js.
 function articleCanonicalPath(article, pathname) {
   const terms = article._embedded?.['wp:term']?.flat() || [];
   const isExhibition = terms.some((term) =>

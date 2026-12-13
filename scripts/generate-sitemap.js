@@ -88,7 +88,7 @@ for (const category of uniqueRelevantCategories) {
   for (const post of posts) postsById.set(post.id, post);
 }
 
-// Same rule as public/index.php and articleCanonicalPath() in src/utilities/seo.js:
+// Same rule as articleCanonicalPath() in src/utilities/seo.js:
 // a collection item keeps its collection URL and an exhibition post is not listed as news.
 function postPath(post) {
   const slug = normalizedSlug(post.slug);
