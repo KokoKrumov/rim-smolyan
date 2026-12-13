@@ -68,9 +68,9 @@ export function updatePageMetadata({
 }
 
 function htmlToText(value) {
-  const element = document.createElement('div');
-  element.innerHTML = value || '';
-  return (element.textContent || '').replace(/\s+/g, ' ').trim();
+  const template = document.createElement('template');
+  template.innerHTML = value || '';
+  return (template.content.textContent || '').replace(/\s+/g, ' ').trim();
 }
 
 function truncateDescription(value) {
@@ -95,6 +95,10 @@ function articleCanonicalPath(article, pathname) {
   return isExhibition ? `/exhibitions/${slug}` : `/news-and-events/${slug}`;
 }
 
+function localizedSeo(locale) {
+  return locale === 'en' ? seo.en : seo;
+}
+
 export function updateArticleMetadata(article, pathname, locale = 'bg') {
   if (!article) return;
 
@@ -105,13 +109,9 @@ export function updateArticleMetadata(article, pathname, locale = 'bg') {
     htmlToText(article.excerpt?.rendered) ||
     htmlToText(article.content?.rendered);
   const media = article._embedded?.['wp:featuredmedia']?.[0];
-  const siteName =
-    locale === 'en'
-      ? 'Regional History Museum "Stoyu Shishkov" – Smolyan'
-      : seo.siteName;
 
   updatePageMetadata({
-    title: `${title} | ${siteName}`,
+    title: `${title} | ${localizedSeo(locale).siteName}`,
     description: truncateDescription(description || title),
     canonical: articleCanonicalPath(article, normalizePath(pathname)),
     image: media?.source_url || SITE_IMAGE,
@@ -119,44 +119,32 @@ export function updateArticleMetadata(article, pathname, locale = 'bg') {
   });
 }
 
-export function getPageMetadata(pathname, search, locale, intl) {
+export function updateNotFoundMetadata(pathname, locale = 'bg') {
+  updatePageMetadata({
+    ...localizedSeo(locale).notFound,
+    canonical: normalizePath(pathname),
+    robots: 'noindex',
+  });
+}
+
+export function getPageMetadata(pathname, search, locale = 'bg') {
   const path = normalizePath(pathname);
   // Articles and collection items set their own metadata once they have loaded.
   if (ARTICLE_ROUTE.test(path) || COLLECTION_ITEM_ROUTE.test(path)) return null;
 
+  const content = localizedSeo(locale);
   const alias = seo.pages[path]
     ? undefined
     : seo.aliases.find(({ pattern }) => new RegExp(pattern).test(path));
   const route = alias ? alias.page : path;
-  const metadata = seo.pages[route];
+  const metadata = content.pages[route];
   if (!metadata) {
-    return { ...seo.notFound, canonical: path, robots: 'noindex' };
+    return { ...content.notFound, canonical: path, robots: 'noindex' };
   }
 
   const page = Number(new URLSearchParams(search).get('page'));
   const isPaginated = seo.paginated.includes(route) && Number.isInteger(page) && page > 1;
   const canonical = `${alias?.canonical || path}${isPaginated ? `?page=${page}` : ''}`;
-
-  if (locale === 'en') {
-    const translatedTitleKeys = {
-      '/': 'headline',
-      '/news-and-events': 'news-and-events',
-      '/news': 'news',
-      '/events': 'events',
-      '/exhibitions': 'exhibitions',
-      '/about-us': 'about-us',
-      '/services': 'services',
-      '/prices': 'prices',
-    };
-    const translatedTitleKey = translatedTitleKeys[route];
-    if (translatedTitleKey) {
-      return {
-        ...metadata,
-        title: `${intl.formatMessage({ id: translatedTitleKey })} | Regional History Museum – Smolyan`,
-        canonical,
-      };
-    }
-  }
 
   return { ...metadata, canonical };
 }

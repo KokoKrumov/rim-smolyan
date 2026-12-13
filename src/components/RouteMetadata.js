@@ -5,12 +5,12 @@ import { getPageMetadata, updatePageMetadata } from '../utilities/seo';
 
 export default function RouteMetadata() {
   const { pathname, search } = useLocation();
-  const intl = useIntl();
+  const { locale } = useIntl();
 
   useEffect(() => {
-    const metadata = getPageMetadata(pathname, search, intl.locale, intl);
+    const metadata = getPageMetadata(pathname, search, locale);
     if (metadata) updatePageMetadata(metadata);
-  }, [intl, pathname, search]);
+  }, [locale, pathname, search]);
 
   return null;
 }

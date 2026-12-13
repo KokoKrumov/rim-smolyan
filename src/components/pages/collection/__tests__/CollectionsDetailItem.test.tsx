@@ -17,6 +17,9 @@ const mockStreamsGet = vi.mocked(streams.get, { partial: true });
 vi.mock('react-bootstrap/Spinner', () => ({
   default: vi.fn(() => <div role="status" />),
 }));
+vi.mock('../../NotFound', () => ({
+  default: () => <h1>Page not found</h1>,
+}));
 vi.mock('yet-another-react-lightbox', () => ({
   default: ({ open, close, slides }: {
     open: boolean;
@@ -126,6 +129,7 @@ function renderDetail({
 describe('CollectionsDetailItem', () => {
   beforeEach(() => {
     sessionStorage.clear();
+    document.head.innerHTML = '';
     vi.resetAllMocks();
     Element.prototype.scrollIntoView = vi.fn();
   });
@@ -183,6 +187,22 @@ describe('CollectionsDetailItem', () => {
     expect(image).not.toHaveAttribute('srcset');
     await user.click(requireElement(image.closest('.collections-item__img__wrap')));
     expect(screen.getByAltText('Enlarged item')).toHaveAttribute('src', noImage);
+  });
+
+  it('shows not found and sets noindex when the collection item is missing', async () => {
+    mockStreamsGet.mockResolvedValue({ data: [] });
+    renderDetail();
+
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'noindex',
+    );
+    expect(document.head.querySelector('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://museumsmolyan.eu/main-collections/detail/ethnography/vase',
+    );
   });
 
   it.each([true, false])('uses responsive item images with the full-sized lightbox (desktop: %s)', async (desktop) => {

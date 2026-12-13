@@ -76,12 +76,16 @@ npm run build:staging
 Production and staging builds generate `build/sitemap.xml` from their configured
 WordPress API after Vite builds the site. The sitemap is a deployment artifact,
 not a tracked source file. The API must be reachable during these builds.
+The sitemap generator paginates a single post query across all relevant categories
+so posts assigned to several categories are not fetched repeatedly.
 
-Page titles, descriptions and route rules live in `src/utilities/seoPages.json`. The React
-app imports that file, and every build writes it to `build/seo.json` together with the
-site and API URLs of the build. `public/index.php` reads `seo.json` to set the HTTP status
-and `<head>` metadata, and the sitemap script reads it for the static pages, so a new page
-only needs to be added in one place.
+Заглавията на страниците, описанията и route rules се поддържат в `src/utilities/seoPages.json`.
+React app използва този файл, а при всеки build той се записва в `build/seo.json`
+заедно със site и API URL адресите. `public/index.php` чете `seo.json`, за да зададе
+HTTP status и `<head>` metadata, а sitemap script го използва за static pages. Така
+новите страници се добавят само на едно място. Добавете и English title и description
+в `en.pages`. React app ги показва, когато е избран English, докато server винаги
+изпраща Bulgarian стойностите по подразбиране, тъй като езиковият избор се пази само в browser.
 
 PHP serves article and collection-item URLs with HTTP 200 and section-level
 metadata, without querying WordPress. React loads the post, sets post-specific

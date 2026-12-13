@@ -14,11 +14,15 @@ import React from "react";
 import Row from "react-bootstrap/Row";
 import SocialsShare from "../../socials/socialsShare";
 import Spinner from "react-bootstrap/Spinner";
+import NotFound from "../NotFound";
 import { connect } from "react-redux";
 import { withIntl } from "../../../utilities/withIntl";
 import { useMatchMedia } from "../../../utilities/useMatchMedia";
 import { featuredImageProps } from "../../../utilities/featuredImageProps";
-import { updateArticleMetadata } from "../../../utilities/seo";
+import {
+  updateArticleMetadata,
+  updateNotFoundMetadata,
+} from "../../../utilities/seo";
 
 function matchesRouteSlug(itemSlug, routeSlug) {
   if (typeof itemSlug !== "string") return false;
@@ -57,9 +61,18 @@ function CollectionsDetailItem({
   useEffect(() => {
     let isCurrentRequest = true;
     fetchItemFromCollection(itemName)
-      .then((payload) => payload || {}, () => ({}))
       .then((item) => {
-        if (isCurrentRequest) setLoaded({ itemName, item });
+        if (!isCurrentRequest) return;
+        if (item) {
+          setLoaded({ itemName, item });
+          return;
+        }
+        updateNotFoundMetadata(location.pathname, intl.locale);
+        setLoaded({ itemName, item: {} });
+      }, (error) => {
+        if (!isCurrentRequest) return;
+        console.error("Failed to load collection item", error);
+        setLoaded({ itemName, item: {} });
       });
     return () => {
       isCurrentRequest = false;
@@ -341,6 +354,10 @@ function CollectionsDetailItem({
         <Spinner className="spinner" animation="border" role="status" />
       </div>
     );
+  }
+
+  if (loaded?.itemName === itemName && !Object.keys(loaded.item).length) {
+    return <NotFound />;
   }
 
   return Object.keys(item).length ? renderContent() : renderLoading();

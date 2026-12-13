@@ -11,7 +11,6 @@ const CollectionsVirtual = lazy(() => import("./pages/collection/CollectionsVirt
 const Contacts = lazy(() => import("./pages/contacts/Contacts"));
 const ExhibitionsDetailPage = lazy(() => import("./pages/ExhibitionsDetailPage/ExhibitionsDetailPage"));
 const ExhibitionsPage = lazy(() => import("./pages/exhibitions/Exhibitions"));
-const FundsPage = lazy(() => import("./pages/fundsPage/FundsPage"));
 const Games = lazy(() => import("./pages/games/Games"));
 const HomePage = lazy(() => import("./pages/homePage/HomePage"));
 const LaszloNagyPage = lazy(() => import("./pages/laszloNagyPage/LaszloNagyPage"));
@@ -31,7 +30,6 @@ export default function AppRoutes() {
     <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/funds" element={<FundsPage />} />
         <Route path="/news-and-events/:slug" element={<NewsDetailPage key={pathname} />} />
         <Route path="/news-and-events" element={<NewsPage key={pathname} />} />
         <Route path="/news/:slug" element={<NewsDetailPage key={pathname} />} />

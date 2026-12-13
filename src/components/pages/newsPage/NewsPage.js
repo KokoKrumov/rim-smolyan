@@ -185,10 +185,14 @@ class NewsPage extends Component {
     const pageChanged =
       this.getRequestedPage(prevProps.location.search) !==
       this.getRequestedPage(this.props.location.search);
-    if (pathChanged || pageChanged) {
+    const navigatedToDifferentPage =
+      prevProps.location.key !== this.props.location.key &&
+      this.getRequestedPage(this.props.location.search) !== this.state.page;
+    if (pathChanged || pageChanged || navigatedToDifferentPage) {
       this.newsRequest = null;
       const requestedPage = pathChanged ? 1 : this.getRequestedPage(this.props.location.search);
       this.setState({ page: 1, news: [], newsError: false, isLoading: false }, () => {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
         const categories = this.props.categories.length > 0
           ? this.props.categories
           : this.state.categories;
@@ -220,10 +224,11 @@ class NewsPage extends Component {
         this.setState({ categories: this.props.categories });
       } else {
         this.newsRequest = null;
-        this.setState({ page: 1 }, () => {
+        const requestedPage = this.getRequestedPage(location.search);
+        this.setState({ page: requestedPage, news: [], newsError: false, isLoading: false }, () => {
           this.fetchData(
             pathname,
-            1,
+            requestedPage,
             10,
             "props",
             this.props,
@@ -246,12 +251,17 @@ class NewsPage extends Component {
     return Math.ceil((Number(category?.count) || 0) / 10);
   }
 
-  // First, last and the pages around the current one; null marks a gap.
-  getPageLinks() {
+  // First, last, the URL-selected page and the pages around the loaded one; null marks a gap.
+  getPageLinks(currentPage) {
     const pageCount = this.getPageCount();
     const links = [];
     for (let page = 1; page <= pageCount; page++) {
-      if (page !== 1 && page !== pageCount && Math.abs(page - this.state.page) > 2) continue;
+      if (
+        page !== 1 &&
+        page !== pageCount &&
+        page !== currentPage &&
+        Math.abs(page - this.state.page) > 2
+      ) continue;
       if (links.length > 0 && page - links[links.length - 1] > 1) links.push(null);
       links.push(page);
     }
@@ -265,6 +275,7 @@ class NewsPage extends Component {
 
   render() {
     const { location, intl } = this.props;
+    const currentPage = this.getRequestedPage(location.search);
     return (
       <div className="home-page__wrap">
         <HeroInner title={"news-and-events"} subtitle={""} />
@@ -311,7 +322,7 @@ class NewsPage extends Component {
                       aria-label={intl.formatMessage({ id: "news-pagination" })}
                       className="news-pagination d-flex flex-wrap align-items-center gap-2 mt-4"
                     >
-                      {this.getPageLinks().map((page, index) => {
+                      {this.getPageLinks(currentPage).map((page, index) => {
                         if (page === null) {
                           return <span key={`gap-${index}`} aria-hidden="true">…</span>;
                         }
@@ -322,7 +333,7 @@ class NewsPage extends Component {
                           <Link
                             key={page}
                             to={to}
-                            aria-current={this.state.page === page ? "page" : undefined}
+                            aria-current={currentPage === page ? "page" : undefined}
                             aria-label={intl.formatMessage({ id: "news-pagination-page" }, { page })}
                             className="news-pagination__link btn btn-outline-secondary"
                           >

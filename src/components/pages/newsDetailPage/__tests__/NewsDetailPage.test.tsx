@@ -88,6 +88,7 @@ function renderNewsDetail({
 describe("NewsDetailPage", () => {
   beforeEach(() => {
     sessionStorage.clear();
+    document.head.innerHTML = "";
     vi.resetAllMocks();
     vi.spyOn(Math, "random").mockReturnValue(0.5);
   });
@@ -113,9 +114,38 @@ describe("NewsDetailPage", () => {
 
     expect(await screen.findByRole("heading", { name: "Article not found" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Article A" })).not.toBeInTheDocument();
+    expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      "index,follow",
+    );
     expect(error).toHaveBeenCalledWith(
       "Failed to load article",
       expect.objectContaining({ message: "Network unavailable" }),
+    );
+  });
+
+  it("marks a confirmed missing article as noindex", async () => {
+    sessionStorage.setItem("categories", "[]");
+    const request = Promise.withResolvers<{ data: unknown }>();
+    mockStreamsGet.mockReturnValue(request.promise);
+    renderNewsDetail();
+
+    expect(screen.getByRole("status")).toBeInTheDocument();
+    expect(document.head.querySelector('meta[name="robots"]')).not.toBeInTheDocument();
+
+    await act(async () => {
+      request.resolve({ data: [] });
+      await request.promise;
+    });
+
+    expect(await screen.findByRole("heading", { name: "Article not found" })).toBeInTheDocument();
+    expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      "noindex",
+    );
+    expect(document.head.querySelector('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      "https://museumsmolyan.eu/news/article-a",
     );
   });
 

@@ -5,6 +5,24 @@ import { expect, mockCategoryPosts, test } from './support/test';
 const news: typeof import('./fixtures/homepage-news.json') =
   JSON.parse(readFileSync(new URL('./fixtures/homepage-news.json', import.meta.url), 'utf8'));
 
+test('the retired funds route shows the not-found page', async ({ page }) => {
+  await page.goto('/funds');
+
+  await expect(page.getByRole('heading', { name: 'Тази страница не съществува' })).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+});
+
+test('static page metadata follows the selected language', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('lang', 'en'));
+  await page.goto('/contact-us');
+
+  await expect(page).toHaveTitle('Contact us | Regional History Museum – Smolyan');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    'Address and contact information for the Regional History Museum – Smolyan.',
+  );
+});
+
 test.describe('navigation scrollbars', () => {
   for (const lang of ['bg', 'en']) {
     const messages: typeof import('../src/translations/bg.json') =
@@ -71,4 +89,5 @@ test('news filters, pagination, and article links are crawlable', async ({ page 
   await pageTwoLink.click();
   await pageTwoRequest;
   await expect(page).toHaveURL('/news-and-events?page=2');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });

@@ -50,6 +50,15 @@ function xmlEscape(value) {
     .replaceAll("'", '&apos;');
 }
 
+function formatLastModified(modified) {
+  if (typeof modified !== 'string' || !modified) return undefined;
+  const timestamp = modified.includes('T') && !/(?:Z|[+-]\d{2}:?\d{2})$/i.test(modified)
+    ? `${modified}Z`
+    : modified;
+  const date = new Date(timestamp);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+}
+
 const categories = await getAll('categories', { _fields: 'id,slug,parent' });
 const byId = new Map(categories.map((category) => [category.id, category]));
 const roots = new Map(
@@ -72,21 +81,16 @@ for (const [slug, rootCategory] of roots) {
   );
 }
 
-const relevantCategories = [
+const relevantCategoryIds = new Set([
   ...roots.values(),
   ...[...descendantsByRoot.values()].flat(),
-];
-const uniqueRelevantCategories = [...new Map(
-  relevantCategories.map((category) => [category.id, category]),
-).values()];
-const postsById = new Map();
-for (const category of uniqueRelevantCategories) {
-  const posts = await getAll('posts', {
-    categories: String(category.id),
-    _fields: 'id,slug,modified_gmt,categories',
-  });
-  for (const post of posts) postsById.set(post.id, post);
-}
+].map((category) => category.id));
+const posts = relevantCategoryIds.size
+  ? await getAll('posts', {
+    categories: [...relevantCategoryIds].join(','),
+    _fields: 'slug,modified_gmt,categories',
+  })
+  : [];
 
 // Same rule as articleCanonicalPath() in src/utilities/seo.js:
 // a collection item keeps its collection URL and an exhibition post is not listed as news.
@@ -116,9 +120,7 @@ function postPath(post) {
 
 const urls = new Map();
 function addUrl(urlPath, modified) {
-  const lastmod = modified && !Number.isNaN(Date.parse(modified))
-    ? new Date(modified).toISOString()
-    : undefined;
+  const lastmod = formatLastModified(modified);
   const existing = urls.get(urlPath);
   if (!existing || (lastmod && (!existing.lastmod || lastmod > existing.lastmod))) {
     urls.set(urlPath, { lastmod });
@@ -127,7 +129,7 @@ function addUrl(urlPath, modified) {
 
 for (const urlPath of Object.keys(seo.pages)) addUrl(urlPath);
 
-for (const post of postsById.values()) {
+for (const post of posts) {
   if (!post.slug) continue;
   const urlPath = postPath(post);
   if (urlPath) addUrl(urlPath, post.modified_gmt);

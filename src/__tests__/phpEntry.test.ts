@@ -85,7 +85,7 @@ describe.skipIf(!hasPhp)('PHP entry', () => {
     expect(page.headers.get('cache-control')).toBe('must-revalidate, proxy-revalidate');
   });
 
-  it.each(['/missing-page', '/news:80'])('returns 404 for %s', async (url) => {
+  it.each(['/missing-page', '/news:80', '/funds'])('returns 404 for %s', async (url) => {
     const page = await get(url);
 
     expect(page.status).toBe(404);
