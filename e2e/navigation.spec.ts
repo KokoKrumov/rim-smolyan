@@ -91,3 +91,65 @@ test('news filters, pagination, and article links are crawlable', async ({ page 
   await expect(page).toHaveURL('/news-and-events?page=2');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
+
+for (const lang of ['bg', 'en']) {
+  test(`news pagination waits for loading and highlights only a ?page= page (${lang})`, async ({ page }) => {
+    await page.addInitScript((language) => localStorage.setItem('lang', language), lang);
+    await mockCategoryPosts(page, 'news-and-events', Array.from({ length: 11 }, (_, index) => ({
+      ...news[0],
+      id: index + 1,
+      slug: `story-${index + 1}`,
+      title: { rendered: `Story ${index + 1}` },
+    })));
+    let finishLoading!: () => void;
+    let responseReady = new Promise<void>((resolve) => { finishLoading = resolve; });
+    await page.route(
+      (url) => url.pathname.endsWith('/posts') && url.searchParams.get('categories') === '2',
+      async (route) => {
+        await responseReady;
+        await route.fallback();
+      },
+    );
+    await page.goto('/news-and-events?page=2');
+    const requestedPages: string[] = [];
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (url.pathname.endsWith('/posts')) requestedPages.push(url.searchParams.get('page') ?? '');
+    });
+
+    const pagination = page.locator('.news-pagination');
+    const spinner = page.getByRole('main').getByRole('status');
+    await expect(spinner).toBeVisible();
+    await expect(pagination).toHaveCount(0);
+    finishLoading();
+
+    await expect(pagination).toBeVisible();
+    await expect(spinner).toHaveCount(0);
+    const currentPage = pagination.locator('[aria-current="page"]');
+    await expect(currentPage).toHaveText('2');
+    await expect(currentPage).toHaveCSS('font-weight', '700');
+    const inactivePage = pagination.locator('a').filter({ hasText: /^1$/ });
+    const inactiveBackground = await inactivePage.evaluate((link) => getComputedStyle(link).backgroundColor);
+    await expect(currentPage).not.toHaveCSS('background-color', inactiveBackground);
+
+    // Page 2 is the last one, so reaching the bottom must not request page 3.
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await page.mouse.wheel(0, 500);
+    await page.waitForTimeout(500);
+    expect(requestedPages).not.toContain('3');
+
+    responseReady = new Promise<void>((resolve) => { finishLoading = resolve; });
+    await inactivePage.click();
+    await expect(page).toHaveURL('/news-and-events');
+    await expect(spinner).toBeVisible();
+    await expect(pagination).toHaveCount(0);
+    finishLoading();
+
+    await expect(pagination).toBeVisible();
+    await expect(spinner).toHaveCount(0);
+    await expect(currentPage).toHaveText('1');
+    // Without ?page= no page is highlighted.
+    await expect(pagination.locator('.active')).toHaveCount(0);
+    await expect(currentPage).not.toHaveCSS('font-weight', '700');
+  });
+}

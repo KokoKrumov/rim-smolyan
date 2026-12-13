@@ -51,8 +51,9 @@ class NewsPage extends Component {
     categories: [],
     prevY: 0,
     page: 1,
+    lastPage: null,
     newsError: false,
-    isLoading: false,
+    isLoading: true,
   };
 
   fetchData = (slug, page, per_page, listFrom, props, propsCategories) => {
@@ -84,6 +85,7 @@ class NewsPage extends Component {
         if (fetchNews.fulfilled.match(action)) {
           this.setState((state) => ({
             page,
+            lastPage: action.meta.totalPages,
             currentNews: action.payload,
             news: page === 1 ? action.payload : [...state.news, ...action.payload],
             newsError: false,
@@ -120,7 +122,8 @@ class NewsPage extends Component {
     if (
       this.state.prevY > y &&
       !this.state.isLoading &&
-      !this.newsRequest
+      !this.newsRequest &&
+      (this.state.lastPage == null || this.state.page < this.state.lastPage)
     ) {
       const curPage = this.state.page + 1;
       this.fetchData(
@@ -191,7 +194,7 @@ class NewsPage extends Component {
     if (pathChanged || pageChanged || navigatedToDifferentPage) {
       this.newsRequest = null;
       const requestedPage = pathChanged ? 1 : this.getRequestedPage(this.props.location.search);
-      this.setState({ page: 1, news: [], newsError: false, isLoading: false }, () => {
+      this.setState({ page: 1, lastPage: null, news: [], newsError: false, isLoading: false }, () => {
         window.scrollTo({ top: 0, left: 0, behavior: "instant" });
         const categories = this.props.categories.length > 0
           ? this.props.categories
@@ -225,7 +228,7 @@ class NewsPage extends Component {
       } else {
         this.newsRequest = null;
         const requestedPage = this.getRequestedPage(location.search);
-        this.setState({ page: requestedPage, news: [], newsError: false, isLoading: false }, () => {
+        this.setState({ page: requestedPage, lastPage: null, news: [], newsError: false, isLoading: false }, () => {
           this.fetchData(
             pathname,
             requestedPage,
@@ -276,6 +279,10 @@ class NewsPage extends Component {
   render() {
     const { location, intl } = this.props;
     const currentPage = this.getRequestedPage(location.search);
+    // Highlight only a page opened via ?page=, and only until infinite scroll appends more.
+    const highlightedPage = new URLSearchParams(location.search).has("page") && this.state.page === currentPage
+      ? currentPage
+      : null;
     return (
       <div className="home-page__wrap">
         <HeroInner title={"news-and-events"} subtitle={""} />
@@ -308,7 +315,7 @@ class NewsPage extends Component {
                     listOfNewsAndEvents={this.state.news}
                     imageSizes="(min-width: 1200px) 322px, (min-width: 992px) 266px, (min-width: 768px) 672px, (min-width: 576px) 452px, calc(100vw - 48px)"
                   />
-                  {!this.state.newsError && (
+                  {this.state.isLoading && !this.state.newsError && (
                     <div className="spinner-wrap">
                       <Spinner
                         className="spinner"
@@ -317,7 +324,7 @@ class NewsPage extends Component {
                       />
                     </div>
                   )}
-                  {this.getPageCount() > 1 && (
+                  {!this.state.isLoading && this.getPageCount() > 1 && (
                     <nav
                       aria-label={intl.formatMessage({ id: "news-pagination" })}
                       className="news-pagination d-flex flex-wrap align-items-center gap-2 mt-4"
@@ -335,7 +342,7 @@ class NewsPage extends Component {
                             to={to}
                             aria-current={currentPage === page ? "page" : undefined}
                             aria-label={intl.formatMessage({ id: "news-pagination-page" }, { page })}
-                            className="news-pagination__link btn btn-outline-secondary"
+                            className={`news-pagination__link btn btn-outline-secondary${highlightedPage === page ? " active fw-bold" : ""}`}
                           >
                             {page}
                           </Link>
