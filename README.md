@@ -21,11 +21,11 @@
 - **Frontend Framework:** React
 - **State Management:** Redux Toolkit
 - **Routing:** React Router DOM
-- **UI Components:** React Bootstrap, Styled Components
+- **UI компоненти:** React Bootstrap, Styled Components
 - **Интернационализация:** React Intl
-- **Build Tool:** Vite
+- **Build инструмент:** Vite
 - **Стилове:** SCSS/SASS
-- **Други:** Axios, Lodash, React Share
+- **Други инструменти:** Axios, Lodash, React Share
 
 ## 🚀 Инсталация и стартиране
 
@@ -73,24 +73,24 @@ npm run build:prod
 npm run build:staging
 ```
 
-Production and staging builds generate `build/sitemap.xml` from their configured
-WordPress API after Vite builds the site. The sitemap is a deployment artifact,
-not a tracked source file. The API must be reachable during these builds.
-The sitemap generator paginates a single post query across all relevant categories
-so posts assigned to several categories are not fetched repeatedly.
+Production и staging build-овете генерират `build/sitemap.xml` от конфигурирания
+WordPress API, след като Vite изгради сайта. Sitemap файлът е артефакт от deployment,
+а не проследяван source файл. API трябва да е достъпен по време на тези build-ове.
+Sitemap генераторът страницира една заявка за публикации през всички съответни категории,
+за да не се извличат повторно публикации, зададени към няколко категории.
 
-Заглавията на страниците, описанията и route rules се поддържат в `src/utilities/seoPages.json`.
+Заглавията на страниците, описанията и правилата за маршрутизиране се поддържат в `src/utilities/seoPages.json`.
 React app използва този файл, а при всеки build той се записва в `build/seo.json`
-заедно със site и API URL адресите. `public/index.php` чете `seo.json`, за да зададе
-HTTP status и `<head>` metadata, а sitemap script го използва за static pages. Така
-новите страници се добавят само на едно място. Добавете и English title и description
-в `en.pages`. React app ги показва, когато е избран English, докато server винаги
-изпраща Bulgarian стойностите по подразбиране, тъй като езиковият избор се пази само в browser.
+заедно с URL адресите на сайта и API. `public/index.php` чете `seo.json`, за да зададе
+HTTP статус и metadata в `<head>`, а sitemap script го използва за статичните страници. Така
+новите страници се добавят само на едно място. Добавете и заглавие и описание на английски
+в `en.pages`. React app ги показва, когато е избран английският език, докато сървърът винаги
+изпраща българските стойности по подразбиране, тъй като изборът на език се пази само в браузъра.
 
-PHP serves article and collection-item URLs with HTTP 200 and section-level
-metadata, without querying WordPress. React loads the post, sets post-specific
-metadata, and handles missing content or API errors. Unknown routes still return
-HTTP 404.
+PHP обслужва URL адресите на статиите и елементите от колекциите със статус HTTP 200 и
+metadata на ниво секция, без да изпраща заявки към WordPress. React зарежда публикацията,
+задава специфични за нея metadata и обработва липсващо съдържание или API грешки.
+Непознатите маршрути продължават да връщат HTTP 404.
 
 ### Обикновен build
 ```bash
@@ -131,13 +131,14 @@ Playwright сам стартира Vite в режим `e2e`
 останали външни заявки се блокират. Тест, който направи API заявка без фикстура, се проваля – добавете
 фикстурата в [`e2e/support/test.ts`](e2e/support/test.ts) и импортирайте `test` и `expect` от този файл.
 
-### Collection preview images
+### Изображения за преглед на колекциите
 
-Category descriptions provide preview URLs without dimensions. Intrinsic sizes for the
-static main/virtual collection previews are maintained in
+Описанията на категориите предоставят URL адреси за преглед, но не и размерите им.
+Естествените размери на статичните изображения за преглед на основните и виртуалните
+колекции се поддържат в
 [`collectionPreviewImageProps.js`](src/utilities/collectionPreviewImageProps.js).
-Update the matching entry when adding or replacing a preview asset so its space is
-reserved before loading, without changing its aspect ratio.
+Обновете съответния запис при добавяне или замяна на изображение за преглед, за да се
+запази място за него преди зареждането, без да се променя съотношението на страните му.
 
 ## 📁 Структура на проекта
 
@@ -149,8 +150,8 @@ rim-smolyan/
 │   ├── assets/          # Статични ресурси (шрифтове, икони, изображения)
 │   ├── components/      # React компоненти
 │   │   ├── pages/       # Страници на приложението
-│   │   ├── header/      # Хедър компоненти
-│   │   ├── footer/      # Футър компоненти
+│   │   ├── header/      # Компоненти за хедъра
+│   │   ├── footer/      # Компоненти за футъра
 │   │   ├── modal/       # Модални прозорци
 │   │   └── ...
 │   ├── reducers/        # Redux reducers
@@ -190,7 +191,7 @@ rim-smolyan/
 
 ## 📄 Лиценз
 
-Private project
+Частен проект
 
 ## 👥 Екип
 
