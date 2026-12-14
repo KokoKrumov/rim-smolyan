@@ -89,16 +89,16 @@
 		}
 	}
 
-	@media (max-width: 855px)  {
-		.nav-tabs {
-			.nav-item + .nav-item {
-				@include margin(50px, 0px, 0px, 0px)
-			}
-		}
-	}
+	.modal_tabs-wrap .support-us-page__sections {
+		flex-direction: column;
+		overflow: visible;
+		row-gap: 50px;
 
-	@include media-breakpoint-down(md) {
-		.modal_tabs-wrap .nav-tabs .nav-link {
+		.nav-item {
+			width: 100%;
+		}
+
+		.nav-link {
 			margin-right: 0;
 		}
 	}

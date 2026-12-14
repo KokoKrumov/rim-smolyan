@@ -1,6 +1,10 @@
 .administrative-page {
 	@include padding(0px, 0px, 100px, 0px);
 
+	.accordion__wrap.accordion__wrap__active {
+		background-color: #e8e8e8;
+	}
+
 	@include media-breakpoint-down(lg) {
 		.list__default {
 			li + li {

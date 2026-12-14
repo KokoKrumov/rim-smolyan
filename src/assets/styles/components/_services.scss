@@ -86,8 +86,10 @@
             padding-bottom: 2.5rem;
         }
 
-        &__card-info__price-link {
-            margin-top: 7.5rem;
+        &__card-info {
+            &__price-link {
+                margin-top: 7.5rem;
+            }
 
             .h5__sub {
                 font-weight: 600;
