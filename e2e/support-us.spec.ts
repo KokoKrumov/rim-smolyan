@@ -8,25 +8,29 @@ for (const lang of ['bg', 'en']) {
     });
 
     for (const width of [375, 1280]) {
-      test(`document buttons lead to administrative entries at ${width}px`, async ({ page, context }) => {
-        await setViewportWidth(page, width);
-
-        for (const { id, file, title, tab, card } of [
-          { id: 36, file: 'dogovor_za_darenie.doc', title: 'Договор за дарение', tab: 0, card: 0 },
-          { id: 37, file: 'dogovor_za_sponsorstvo.doc', title: 'Договор за спонсорство', tab: 1, card: 0 },
-          { id: 35, file: 'bankova_smetka.docx', title: 'Банкова сметка за дарения', tab: 1, card: 1 },
-        ]) {
+      for (const { id, file, title, tab, card } of [
+        { id: 36, file: 'dogovor_za_darenie.doc', title: 'Договор за дарение', tab: 0, card: 0 },
+        { id: 37, file: 'dogovor_za_sponsorstvo.doc', title: 'Договор за спонсорство', tab: 1, card: 0 },
+        { id: 35, file: 'bankova_smetka.docx', title: 'Банкова сметка за дарения', tab: 1, card: 1 },
+      ]) {
+        test(`document button ${id} leads to its administrative entry at ${width}px`, async ({ page, context }) => {
+          await setViewportWidth(page, width);
           const fileUrl = `https://static.museumsmolyan.eu/docs/${file}`;
           await context.route(fileUrl, (route) =>
             route.fulfill({ contentType: 'text/plain', body: 'Document' }),
           );
-          await page.goto('/support-us');
+          await page.goto('/support-us', { waitUntil: 'domcontentloaded' });
 
           const tabs = page.locator('.support-us-page .nav-tabs');
-          const section = width < 839
-            ? tabs.locator('.nav-item').nth(tab)
-            : page.locator('.support-us-page .tab-pane.active');
-          if (width >= 839) await tabs.getByRole('tab').nth(tab).click();
+          let section = tabs.locator('.nav-item').nth(tab);
+          if (width >= 839) {
+            const tabButton = tabs.getByRole('tab').nth(tab);
+            await tabButton.click();
+            await expect(tabButton).toHaveAttribute('aria-selected', 'true');
+            const paneId = await tabButton.getAttribute('aria-controls');
+            section = page.locator(`[id="${paneId}"]`);
+            await expect(section).toHaveClass(/\bshow\b/);
+          }
 
           const link = section.locator('.info-line__card a').nth(card);
           await expect(link).toHaveAttribute('href', `/administrative/#${id}`);
@@ -44,8 +48,8 @@ for (const lang of ['bg', 'en']) {
           ]);
           await expect(popup).toHaveURL(fileUrl);
           await popup.close();
-        }
-      });
+        });
+      }
     }
 
     for (const width of [320, 375, 768, 837]) {
