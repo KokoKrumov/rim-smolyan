@@ -169,10 +169,18 @@ class Services extends Component {
               </Row>
               <Row>
                 <Col>
-                  <div className="section-services__card-info__price-link">
+                  <div className="section-services__card-info section-services__card-info__price-link">
                     <CardInfoLine
                       title={"services-price-card-title"}
                       link={"/prices"}
+                      isSmall={true}
+                      linkText={"here"}
+                    />
+                  </div>
+                  <div className="section-services__card-info mt-4">
+                    <CardInfoLine
+                      title={"services-application-card-title"}
+                      link={"/administrative/#38"}
                       isSmall={true}
                       linkText={"here"}
                     />

@@ -106,7 +106,7 @@ class SupportUs extends Component {
                         <Tab.Container id="supports-examples"
                                        defaultActiveKey={`${this.state.isMobileScreenV ? null : 'donation-of-authentic-items'}`}
                         >
-                            <Nav className="nav-tabs">
+                            <Nav className={`nav-tabs${this.state.isMobileScreenV ? ' support-us-page__sections' : ''}`}>
                                 <Nav.Item className={` ${this.state.isMobileScreenV ? 'container' : null}`}>
                                     <Nav.Link eventKey="donation-of-authentic-items"
                                               disabled={this.state.isMobileScreenV}
@@ -119,8 +119,8 @@ class SupportUs extends Component {
                                             <Row>
                                                 <Col lg={7}>
                                                     <CardInfoLine
-                                                        title={"download-a-donation-contract"}
-                                                        link={'https://static.museumsmolyan.eu/docs/dogovor_za_darenie.doc'}
+                                                        title={"donation-contract"}
+                                                        link={'/administrative/#36'}
                                                         linkText={'here'}
                                                         isSmall={true}
                                                     />
@@ -143,14 +143,14 @@ class SupportUs extends Component {
                                             <Row>
                                                 <Col lg={7}>
                                                     <CardInfoLine
-                                                        title={"download-sponsorship-agreement"}
-                                                        link={'https://static.museumsmolyan.eu/docs/dogovor_za_sponsorstvo.doc'}
+                                                        title={"sponsorship-agreement"}
+                                                        link={'/administrative/#37'}
                                                         linkText={'here'}
                                                         isSmall={true}
                                                     />
                                                     <CardInfoLine
                                                         title={"bank-transfer"}
-                                                        link={'https://static.museumsmolyan.eu/docs/bankova_smetka.docx'}
+                                                        link={'/administrative/#35'}
                                                         linkText={'here'}
                                                         isSmall={true}
                                                     />
@@ -195,8 +195,8 @@ class SupportUs extends Component {
                                             <Row>
                                                 <Col lg={7}>
                                                     <CardInfoLine
-                                                        title={"download-a-donation-contract"}
-                                                        link={'https://static.museumsmolyan.eu/docs/dogovor_za_darenie.doc'}
+                                                        title={"donation-contract"}
+                                                        link={'/administrative/#36'}
                                                         linkText={'here'}
                                                         isSmall={true}
                                                     />
@@ -207,14 +207,14 @@ class SupportUs extends Component {
                                             <Row>
                                                 <Col lg={7}>
                                                     <CardInfoLine
-                                                        title={"download-sponsorship-agreement"}
-                                                        link={'https://static.museumsmolyan.eu/docs/dogovor_za_sponsorstvo.doc'}
+                                                        title={"sponsorship-agreement"}
+                                                        link={'/administrative/#37'}
                                                         linkText={'here'}
                                                         isSmall={true}
                                                     />
                                                     <CardInfoLine
                                                         title={"bank-transfer"}
-                                                        link={'https://static.museumsmolyan.eu/docs/bankova_smetka.docx'}
+                                                        link={'/administrative/#35'}
                                                         linkText={'here'}
                                                         isSmall={true}
                                                     />
