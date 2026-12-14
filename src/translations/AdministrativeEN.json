@@ -245,6 +245,12 @@
         "type":  "downloadable",
         "title": "Договор за спонсорство",
         "url":  "https://static.museumsmolyan.eu/docs/dogovor_za_sponsorstvo.doc"
+      },
+      {
+        "id": 38,
+        "type": "downloadable",
+        "title": "Service form",
+        "url": "https://static.museumsmolyan.eu/docs/zayavlenie_za_uslugi.docx"
       }
     ]
   }
