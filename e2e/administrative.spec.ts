@@ -4,7 +4,7 @@ const serviceFormUrl = 'https://static.museumsmolyan.eu/docs/zayavlenie_za_uslug
 
 for (const { lang, documents, title } of [
   { lang: 'bg', documents: 'Документи', title: 'Заявление за услуги' },
-  { lang: 'en', documents: 'Documents', title: 'Service form' },
+  { lang: 'en', documents: 'Documents', title: 'Аpplication for services' },
 ]) {
   test(`Documents opens the service form (${lang})`, async ({ page, context }) => {
     await page.addInitScript((language) => localStorage.setItem('lang', language), lang);
