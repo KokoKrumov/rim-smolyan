@@ -10,6 +10,7 @@ description: Use when changing or testing the RIM Smolyan museum website, especi
 1. For a visitor-facing change, start with the URL in `src/components/AppRoutes.js` and follow it to the page or shared component. Check which other pages use a shared component or SCSS rule before changing it.
 2. Identify who owns the content. For interface copy, update the matching Bulgarian and English entries in `src/translations/`. For content supplied by WordPress, follow the page's data through `src/store/` and `src/api/` rather than hard-coding a translated copy in the component.
 3. Use `npm run start:dev` for manual checks. For a change to navigation or visible text, check the affected page in both languages.
+4. Write README and other documentation prose in Bulgarian; keep technical terminology, product names and code identifiers in English.
 
 ## Verify the behavior
 

@@ -14,7 +14,7 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ /index.php [L]
 
-Header set Cache-Control "max-age=3600, public"
+Header set Cache-Control "max-age=3600, public" "expr=%{REQUEST_STATUS} == 200"
 
 <filesMatch ".(json)$">
 Header set Cache-Control "max-age=1800, public"

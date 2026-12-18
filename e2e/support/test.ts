@@ -34,7 +34,15 @@ export async function mockCategoryPosts(page: Page, slug: string, posts: Record<
       const params = new URL(route.request().url()).searchParams;
       const perPage = Number(params.get('per_page'));
       const offset = (Number(params.get('page')) - 1) * perPage;
-      return route.fulfill({ json: posts.slice(offset, offset + perPage) });
+      return route.fulfill({
+        json: posts.slice(offset, offset + perPage),
+        headers: {
+          // WordPress exposes these pagination headers to cross-origin clients.
+          'Access-Control-Expose-Headers': 'X-WP-Total, X-WP-TotalPages',
+          'X-WP-Total': String(posts.length),
+          'X-WP-TotalPages': String(Math.ceil(posts.length / perPage)),
+        },
+      });
     },
   );
 }

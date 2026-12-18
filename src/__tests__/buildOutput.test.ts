@@ -105,8 +105,14 @@ describe('build HTML entry', () => {
 
     const php = await readFile(path.join(deploymentDir, 'index.php'), 'utf8');
     expect(php).toBe(await readFile(path.join(publicDir, 'index.php'), 'utf8'));
-    expect(php).toContain("include('react.html')");
+    expect(php).toContain("file_get_contents(__DIR__ . '/react.html')");
     await expect(stat(path.join(deploymentDir, 'react.html'))).resolves.toBeDefined();
+    const seo = JSON.parse(await readFile(path.join(deploymentDir, 'seo.json'), 'utf8'));
+    expect(seo).toMatchObject({
+      siteUrl: 'https://museumsmolyan.eu',
+      apiUrl: 'https://api.museumsmolyan.eu/wp-json/wp/v2',
+      bg: { pages: { '/news': { title: expect.any(String), description: expect.any(String) } } },
+    });
     await expect(stat(path.join(deploymentDir, 'router.php'))).rejects.toMatchObject({ code: 'ENOENT' });
     await expect(stat(path.join(deploymentDir, 'rim-building-images.json'))).resolves.toBeDefined();
     await expect(stat(path.join(deploymentDir, 'collection-container.json'))).rejects.toMatchObject({ code: 'ENOENT' });

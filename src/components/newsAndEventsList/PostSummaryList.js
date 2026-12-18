@@ -27,7 +27,7 @@ function PostSummaryList({ listOfNewsAndEvents, isExhibition, imageSizes }) {
                 }`}
                 itemProp="url"
                 target=""
-                rel="noopener nofollow noreferrer"
+                rel="noopener noreferrer"
               >
                 <div className="nae-item__img__wrap">
                   {event.event_date && !isExhibition ? (
@@ -80,7 +80,7 @@ function PostSummaryList({ listOfNewsAndEvents, isExhibition, imageSizes }) {
                     }/${event.slug}`}
                     itemProp="url"
                     target=""
-                    rel="noopener nofollow noreferrer"
+                    rel="noopener noreferrer"
                     dangerouslySetInnerHTML={{ __html: event.title.rendered }}
                   />
                 </h3>
@@ -100,7 +100,7 @@ function PostSummaryList({ listOfNewsAndEvents, isExhibition, imageSizes }) {
                   }`}
                   itemProp="url"
                   target=""
-                  rel="noopener nofollow noreferrer"
+                  rel="noopener noreferrer"
                 >
                   <FormattedMessage id="see-more" />
                 </Link>

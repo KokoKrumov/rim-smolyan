@@ -30,7 +30,6 @@ vi.mock('../pages/collection/CollectionsVirtual', () => stub('CollectionsVirtual
 vi.mock('../pages/contacts/Contacts', () => stub('Contacts'));
 vi.mock('../pages/ExhibitionsDetailPage/ExhibitionsDetailPage', () => stub('ExhibitionsDetailPage'));
 vi.mock('../pages/exhibitions/Exhibitions', () => stub('ExhibitionsPage'));
-vi.mock('../pages/fundsPage/FundsPage', () => stub('FundsPage'));
 vi.mock('../pages/games/Games', () => stub('Games'));
 vi.mock('../pages/homePage/HomePage', () => stub('HomePage'));
 vi.mock('../pages/laszloNagyPage/LaszloNagyPage', () => stub('LaszloNagyPage'));
@@ -108,7 +107,6 @@ describe('AppRoutes', () => {
 
   it.each([
     ['/', 'HomePage', {}],
-    ['/funds', 'FundsPage', {}],
     ['/news-and-events', 'NewsPage', {}],
     ['/news-and-events/some-article', 'NewsDetailPage', { slug: 'some-article' }],
     ['/news', 'NewsPage', {}],
@@ -152,6 +150,7 @@ describe('AppRoutes', () => {
 
   it.each([
     '/does-not-exist',
+    '/funds',
     '/administrative/3',
     '/main-collections/detail/ethno',
     '/virtual-collections/intro',

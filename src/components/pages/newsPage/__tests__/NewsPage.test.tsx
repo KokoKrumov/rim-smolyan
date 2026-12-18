@@ -1,5 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { Provider } from 'react-redux';
@@ -15,9 +15,9 @@ vi.mock('../../../../api/streams', () => ({ default: { get: vi.fn() } }));
 const mockStreamsGet = vi.mocked(streams.get, { partial: true });
 
 const categories = [
-  { id: 10, slug: 'news-and-events', name: 'All' },
-  { id: 11, slug: 'news', name: 'News' },
-  { id: 12, slug: 'events', name: 'Events' },
+  { id: 10, slug: 'news-and-events', name: 'All', count: 30 },
+  { id: 11, slug: 'news', name: 'News', count: 20 },
+  { id: 12, slug: 'events', name: 'Events', count: 10 },
 ];
 
 const article = (slug: string, title: string) => ({
@@ -72,6 +72,7 @@ describe('NewsPage', () => {
     sessionStorage.clear();
     vi.resetAllMocks();
     vi.stubGlobal('IntersectionObserver', TestIntersectionObserver);
+    vi.stubGlobal('scrollTo', vi.fn());
   });
 
   afterEach(() => {
@@ -94,7 +95,7 @@ describe('NewsPage', () => {
     expect(screen.queryByRole('link', { name: 'Old story' })).not.toBeInTheDocument();
     expect(store.getState().news).toEqual({ 0: first });
     expect(mockStreamsGet).toHaveBeenCalledWith(expect.stringMatching(/categories=10&.*&page=1&per_page=10$/));
-    expect(screen.getByRole('button', { name: 'Всички' })).toHaveClass('active');
+    expect(screen.getByRole('link', { name: 'Всички' })).toHaveClass('active');
     expect(observer.options).toEqual({ root: null, rootMargin: '0px', threshold: 0.9 });
     expect(observer.observe).toHaveBeenCalledWith(expect.any(HTMLElement));
   });
@@ -109,16 +110,16 @@ describe('NewsPage', () => {
     renderNewsPage();
 
     expect(await screen.findByRole('link', { name: 'All story' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Новини' }));
+    await user.click(screen.getByRole('link', { name: 'Новини' }));
 
     expect(await screen.findByRole('link', { name: 'News story' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'All story' })).not.toBeInTheDocument();
     expect(window.location.pathname).toBe('/news');
-    expect(screen.getByRole('button', { name: 'Новини' })).toHaveClass('active');
+    expect(screen.getByRole('link', { name: 'Новини' })).toHaveClass('active');
     expect(mockStreamsGet).toHaveBeenCalledWith(expect.stringMatching(/categories=11&.*&page=1&per_page=10$/));
 
     const requestCount = mockStreamsGet.mock.calls.length;
-    await user.click(screen.getByRole('button', { name: 'Новини' }));
+    await user.click(screen.getByRole('link', { name: 'Новини' }));
     expect(mockStreamsGet).toHaveBeenCalledTimes(requestCount);
   });
 
@@ -128,6 +129,7 @@ describe('NewsPage', () => {
       if (url.includes('page=2&per_page=10')) return Promise.resolve({ data: [article('second', 'Second story')] });
       throw new Error(`Unexpected request: ${url}`);
     });
+
     renderNewsPage();
 
     expect(await screen.findByRole('link', { name: 'First story' })).toBeInTheDocument();
@@ -137,6 +139,163 @@ describe('NewsPage', () => {
     expect(await screen.findByRole('link', { name: 'Second story' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'First story' })).toBeInTheDocument();
     expect(mockStreamsGet).toHaveBeenCalledWith(expect.stringMatching(/categories=10&.*&page=2&per_page=10$/));
+    expect(window.scrollTo).not.toHaveBeenCalled();
+    expect(screen.getByRole('link', { name: 'Page 1' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Page 2' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('loads the requested query page and exposes crawlable page links', async () => {
+    mockStreamsGet.mockResolvedValue({ data: [article('page-two', 'Page two')] });
+    renderNewsPage({ path: '/news?page=2' });
+
+    expect(await screen.findByRole('link', { name: 'Page two' })).toBeInTheDocument();
+    expect(mockStreamsGet).toHaveBeenCalledWith(
+      expect.stringMatching(/categories=11&.*&page=2&per_page=10$/),
+    );
+    expect(screen.getByRole('link', { name: 'Page 1' })).toHaveAttribute('href', '/news');
+    expect(screen.getByRole('link', { name: 'Page 2' })).toHaveAttribute('href', '/news?page=2');
+    expect(screen.getByRole('link', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('shows pagination only after loading and highlights no page without ?page=', async () => {
+    const firstPage = Promise.withResolvers<{ data: unknown }>();
+    const nextPage = Promise.withResolvers<{ data: unknown }>();
+    mockStreamsGet.mockImplementation((url) => (
+      url.includes('page=1&') ? firstPage.promise : nextPage.promise
+    ));
+    const { store } = renderNewsPage({ storedCategories: false, initialCategories: [] });
+
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'News pages' })).not.toBeInTheDocument();
+    act(() => store.dispatch(fetchCategories.fulfilled(categories, 'request')));
+    expect(screen.queryByRole('navigation', { name: 'News pages' })).not.toBeInTheDocument();
+
+    await act(async () => firstPage.resolve({ data: [article('first', 'First story')] }));
+    expect(await screen.findByRole('navigation', { name: 'News pages' })).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Page 1' })).not.toHaveClass('active');
+    expect(screen.getByRole('link', { name: 'Page 1' })).not.toHaveClass('fw-bold');
+
+    act(() => observer.callback([{ boundingClientRect: { y: 100 } }]));
+    act(() => observer.callback([{ boundingClientRect: { y: 50 } }]));
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'News pages' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'First story' })).toBeInTheDocument();
+
+    await act(async () => nextPage.resolve({ data: [article('second', 'Second story')] }));
+    expect(await screen.findByRole('navigation', { name: 'News pages' })).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    const pagination = screen.getByRole('navigation', { name: 'News pages' });
+    expect(within(pagination).getAllByRole('link').filter((link) => link.classList.contains('active'))).toEqual([]);
+    expect(screen.getByRole('link', { name: 'Page 1' })).not.toHaveClass('fw-bold');
+  });
+
+  it('does not request a page beyond X-WP-TotalPages', async () => {
+    mockStreamsGet.mockImplementation((url) => Promise.resolve({
+      data: [article(`story-${url.match(/page=(\d+)/)?.[1]}`, `Story ${url.match(/page=(\d+)/)?.[1]}`)],
+      headers: { 'x-wp-totalpages': '2' },
+    }));
+    renderNewsPage();
+    await screen.findByRole('link', { name: 'Story 1' });
+
+    act(() => observer.callback([{ boundingClientRect: { y: 100 } }]));
+    act(() => observer.callback([{ boundingClientRect: { y: 50 } }]));
+    await screen.findByRole('link', { name: 'Story 2' });
+    await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+
+    act(() => observer.callback([{ boundingClientRect: { y: 25 } }]));
+    act(() => observer.callback([{ boundingClientRect: { y: 10 } }]));
+
+    expect(mockStreamsGet).toHaveBeenCalledTimes(2);
+  });
+
+  it('resets to page one after infinite scrolling when its link targets the same URL', async () => {
+    mockStreamsGet.mockImplementation((url) => {
+      if (url.includes('page=1&')) return Promise.resolve({ data: [article('first', 'First story')] });
+      if (url.includes('page=2&')) return Promise.resolve({ data: [article('second', 'Second story')] });
+      throw new Error(`Unexpected request: ${url}`);
+    });
+    const user = userEvent.setup();
+    renderNewsPage({ path: '/news' });
+
+    await screen.findByRole('link', { name: 'First story' });
+    await user.click(screen.getByRole('link', { name: 'Page 1' }));
+    expect(mockStreamsGet).toHaveBeenCalledOnce();
+    expect(window.scrollTo).not.toHaveBeenCalled();
+
+    act(() => observer.callback([{ boundingClientRect: { y: 100 } }]));
+    act(() => observer.callback([{ boundingClientRect: { y: 50 } }]));
+    await screen.findByRole('link', { name: 'Second story' });
+
+    await user.click(screen.getByRole('link', { name: 'Page 1' }));
+
+    await waitFor(() => expect(mockStreamsGet).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'Second story' })).not.toBeInTheDocument());
+    expect(screen.getByRole('link', { name: 'First story' })).toBeInTheDocument();
+    expect(window.location.pathname + window.location.search).toBe('/news');
+    expect(screen.getByRole('link', { name: 'Page 1' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Page 1' })).not.toHaveClass('active');
+    expect(mockStreamsGet).toHaveBeenLastCalledWith(
+      expect.stringMatching(/categories=11&.*&page=1&per_page=10$/),
+    );
+    expect(window.scrollTo).toHaveBeenCalledExactlyOnceWith({
+      top: 0, left: 0, behavior: 'instant',
+    });
+  });
+
+  it('resets scroll when a numbered link changes the query page', async () => {
+    mockStreamsGet.mockResolvedValue({ data: [article('story', 'Story')] });
+    const user = userEvent.setup();
+    renderNewsPage({ path: '/news' });
+    await screen.findByRole('link', { name: 'Story' });
+
+    await user.click(screen.getByRole('link', { name: 'Page 2' }));
+
+    expect(window.location.search).toBe('?page=2');
+    expect(window.scrollTo).toHaveBeenCalledExactlyOnceWith({
+      top: 0, left: 0, behavior: 'instant',
+    });
+    await waitFor(() => expect(mockStreamsGet).toHaveBeenCalledTimes(2));
+  });
+
+  it('links only the first, last and neighbouring pages of a long listing', async () => {
+    mockStreamsGet.mockResolvedValue({ data: [article('page-twelve', 'Page twelve')] });
+    renderNewsPage({
+      path: '/news?page=12',
+      storedCategories: false,
+      initialCategories: categories.map((category) => ({ ...category, count: 460 })),
+    });
+
+    expect(await screen.findByRole('link', { name: 'Page twelve' })).toBeInTheDocument();
+    const pagination = screen.getByRole('navigation', { name: 'News pages' });
+    expect(within(pagination).getAllByRole('link').map((link) => link.textContent))
+      .toEqual(['1', '10', '11', '12', '13', '14', '46']);
+  });
+
+  it('keeps the URL-selected page linked as current after infinite scrolling past it', async () => {
+    mockStreamsGet.mockImplementation((url) => Promise.resolve({
+      data: [article(`story-${url.match(/page=(\d+)/)?.[1]}`, `Story ${url.match(/page=(\d+)/)?.[1]}`)],
+    }));
+    renderNewsPage({
+      path: '/news?page=3',
+      storedCategories: false,
+      initialCategories: categories.map((category) => ({ ...category, count: 460 })),
+    });
+    await screen.findByRole('link', { name: 'Story 3' });
+    expect(screen.getByRole('link', { name: 'Page 3' })).toHaveClass('active', 'fw-bold');
+
+    for (const nextPage of [4, 5, 6]) {
+      act(() => observer.callback([{ boundingClientRect: { y: 100 } }]));
+      act(() => observer.callback([{ boundingClientRect: { y: 50 } }]));
+      await screen.findByRole('link', { name: `Story ${nextPage}` });
+    }
+
+    const pagination = screen.getByRole('navigation', { name: 'News pages' });
+    expect(within(pagination).getAllByRole('link').map((link) => link.textContent))
+      .toEqual(['1', '3', '4', '5', '6', '7', '8', '46']);
+    expect(within(pagination).getByRole('link', { name: 'Page 3' })).toHaveAttribute('aria-current', 'page');
+    expect(within(pagination).getByRole('link', { name: 'Page 3' })).not.toHaveClass('active');
+    expect(within(pagination).getByRole('link', { name: 'Page 6' })).not.toHaveAttribute('aria-current');
   });
 
   it('uses Redux categories when no categories are cached', async () => {
@@ -167,7 +326,7 @@ describe('NewsPage', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     renderNewsPage({
       path: '/news',
-      initialCategories: [{ id: 8, slug: 'exhibitions', name: 'Exhibitions' }],
+      initialCategories: [{ id: 8, slug: 'exhibitions', name: 'Exhibitions', count: 0 }],
     });
 
     expect(mockStreamsGet).not.toHaveBeenCalled();
@@ -179,7 +338,7 @@ describe('NewsPage', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { store } = renderNewsPage({ path: '/news', storedCategories: false, initialCategories: [] });
     act(() => store.dispatch(fetchCategories.fulfilled(
-      [{ id: 8, slug: 'exhibitions', name: 'Exhibitions' }],
+      [{ id: 8, slug: 'exhibitions', name: 'Exhibitions', count: 0 }],
       'request',
     )));
 
@@ -197,6 +356,35 @@ describe('NewsPage', () => {
     expect(await screen.findByRole('link', { name: 'News story' })).toBeInTheDocument();
     expect(mockStreamsGet).toHaveBeenCalledOnce();
     expect(mockStreamsGet).toHaveBeenCalledWith(expect.stringMatching(/categories=11&.*&page=1&per_page=10$/));
+  });
+
+  it('loads the requested page when categories arrive on a cold deep pagination visit', async () => {
+    mockStreamsGet.mockResolvedValue({ data: [article('third-page', 'Third page story')] });
+    const { store } = renderNewsPage({ path: '/news?page=3', storedCategories: false, initialCategories: [] });
+    act(() => store.dispatch(fetchCategories.fulfilled(categories, 'request')));
+
+    expect(await screen.findByRole('link', { name: 'Third page story' })).toBeInTheDocument();
+    expect(mockStreamsGet).toHaveBeenCalledOnce();
+    expect(mockStreamsGet).toHaveBeenCalledWith(expect.stringMatching(/categories=11&.*&page=3&per_page=10$/));
+  });
+
+  it('replaces the listing when changed categories reload a deep pagination page', async () => {
+    mockStreamsGet.mockImplementation((url) => Promise.resolve({
+      data: url.includes('categories=99')
+        ? [article('stale', 'Stale story')]
+        : [article('fresh', 'Fresh story')],
+    }));
+    const staleCategories = categories.map((category) => (
+      category.slug === 'news' ? { ...category, id: 99 } : category
+    ));
+    const { store } = renderNewsPage({ path: '/news?page=3', initialCategories: staleCategories });
+    expect(await screen.findByRole('link', { name: 'Stale story' })).toBeInTheDocument();
+
+    act(() => store.dispatch(fetchCategories.fulfilled(categories, 'request')));
+
+    expect(await screen.findByRole('link', { name: 'Fresh story' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Stale story' })).not.toBeInTheDocument();
+    expect(mockStreamsGet).toHaveBeenLastCalledWith(expect.stringMatching(/categories=11&.*&page=3&per_page=10$/));
   });
 
   it('disconnects pagination observation when the page unmounts', () => {
@@ -267,18 +455,22 @@ describe('NewsPage', () => {
   });
 
   it('does not hide the list spinner for an unrelated request failure', async () => {
+    const pendingPage = Promise.withResolvers<{ data: unknown }>();
     mockStreamsGet.mockImplementation((url) => (
       url.includes('categories=10')
-        ? Promise.resolve({ data: [article('first', 'First story')] })
+        ? pendingPage.promise
         : Promise.reject(new Error('Network unavailable'))
     ));
     const { store } = renderNewsPage();
-    expect(await screen.findByRole('link', { name: 'First story' })).toBeInTheDocument();
 
-    await store.dispatch(fetchNews(99));
+    await act(async () => { await store.dispatch(fetchNews(99)); });
 
     expect(store.getState().newsError).toHaveProperty('newsError', true);
     expect(screen.getByRole('status')).toBeInTheDocument();
+
+    await act(async () => pendingPage.resolve({ data: [article('first', 'First story')] }));
+    expect(await screen.findByRole('link', { name: 'First story' })).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
   it('does not duplicate the previous page after a failed pagination request', async () => {

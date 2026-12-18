@@ -71,6 +71,8 @@
   "news-and-events": "News and Events",
   "news": "News",
   "events": "Events",
+  "news-pagination": "News pages",
+  "news-pagination-page": "Page {page}",
   "exhibitions": "Exhibitions",
   "page-not-exist": "This page doesn't exist",
   "back": "Back",

@@ -70,6 +70,8 @@
   "news-and-events": "Новини и Събития",
   "news": "Новини",
   "events": "Събития",
+  "news-pagination": "Страници с новини",
+  "news-pagination-page": "Страница {page}",
   "exhibitions": "Екзпозиции",
   "page-not-exist": "Тази страница не съществува",
   "back": "Обратно",
