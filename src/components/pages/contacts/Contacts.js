@@ -8,8 +8,6 @@ import { connect } from "react-redux";
 import { fetchNews } from "../../../actions";
 import Socials from "../../socials/socials";
 import Form from "react-bootstrap/Form";
-import { OverlayTrigger } from "react-bootstrap";
-import Tooltip from "react-bootstrap/Tooltip";
 import { FormattedMessage } from "react-intl";
 
 class Contacts extends Component {
@@ -91,30 +89,16 @@ class Contacts extends Component {
                           </a>
                         </li>
                         <li>
-                          <OverlayTrigger
-                            key="top"
-                            placement="top"
-                            overlay={
-                              <Tooltip
-                                className="tooltip__dark"
-                                id={`tooltip-top`}
-                              >
-                                <FormattedMessage id="accounting" />
-                              </Tooltip>
-                            }
+                          <a
+                            className="link"
+                            href="mailto:museum-sm@mail.bg"
+                            itemProp="url"
+                            target=""
+                            rel="noopener nofollow noreferrer"
                           >
-                            <span>
-                              <a
-                                className="link"
-                                href="mailto:museum-sm@mail.bg"
-                                itemProp="url"
-                                target=""
-                                rel="noopener nofollow noreferrer"
-                              >
-                                museum-sm@mail.bg
-                              </a>
-                            </span>
-                          </OverlayTrigger>
+                            museum-sm@mail.bg
+                          </a>
+                          <div>(<FormattedMessage id="accounting" />)</div>
                         </li>
                       </ul>
                     </li>
