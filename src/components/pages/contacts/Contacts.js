@@ -88,7 +88,7 @@ class Contacts extends Component {
                             rim.smolyan@gmail.com
                           </a>
                         </li>
-                        <li>
+                        <li className="contacts__accounting">
                           <a
                             className="link"
                             href="mailto:museum-sm@mail.bg"
@@ -97,8 +97,8 @@ class Contacts extends Component {
                             rel="noopener nofollow noreferrer"
                           >
                             museum-sm@mail.bg
-                          </a>
-                          <div>(<FormattedMessage id="accounting" />)</div>
+                          </a>{" "}
+                          <span className="d-lg-block">(<FormattedMessage id="accounting" />)</span>
                         </li>
                       </ul>
                     </li>

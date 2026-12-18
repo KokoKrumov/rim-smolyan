@@ -25,6 +25,12 @@
     }
   }
 
+  @include media-breakpoint-down(sm) {
+    &__accounting, &__accounting .link {
+      @include font-size(16px);
+    }
+  }
+
   .address__list-item + .address__list-item {
     @include margin(30px, 0px, 0px, 0px);
   }
