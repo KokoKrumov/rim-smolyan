@@ -23,6 +23,26 @@ test('static page metadata follows the selected language', async ({ page }) => {
   );
 });
 
+test.describe('contact accounting hint', () => {
+  for (const [lang, hint] of [['bg', '(Счетоводство)'], ['en', '(Accounting)']]) {
+    test(`shows the hint below the email without interaction (${lang})`, async ({ page }) => {
+      await page.addInitScript((language) => localStorage.setItem('lang', language), lang);
+      await page.goto('/contact-us');
+
+      const contacts = page.locator('.contacts__wrap');
+      const accountingEmail = contacts.getByRole('link', { name: 'museum-sm@mail.bg', exact: true });
+      const accountingHint = contacts.getByText(hint, { exact: true });
+      await expect(accountingEmail).toHaveAttribute('href', 'mailto:museum-sm@mail.bg');
+      await expect(accountingHint).toBeVisible();
+      await waitForFonts(page);
+
+      const emailBottom = await accountingEmail.evaluate((email) => email.getBoundingClientRect().bottom);
+      const hintTop = await accountingHint.evaluate((label) => label.getBoundingClientRect().top);
+      expect(hintTop).toBeGreaterThanOrEqual(emailBottom);
+    });
+  }
+});
+
 test.describe('navigation scrollbars', () => {
   for (const lang of ['bg', 'en']) {
     const messages: typeof import('../src/translations/bg.json') =
