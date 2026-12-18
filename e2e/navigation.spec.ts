@@ -7,21 +7,36 @@ const news: typeof import('./fixtures/homepage-news.json') =
 
 test.describe('contact accounting hint', () => {
   for (const [lang, hint] of [['bg', '(Счетоводство)'], ['en', '(Accounting)']]) {
-    test(`shows the hint below the email without interaction (${lang})`, async ({ page }) => {
-      await page.addInitScript((language) => localStorage.setItem('lang', language), lang);
-      await page.goto('/contact-us');
+    // Windows WebKit can round the 991px viewport up to 992px for media queries.
+    for (const width of [320, 990, 992]) {
+      const inline = width < 992;
+      test(`shows the hint ${inline ? 'beside' : 'below'} the email without interaction (${lang}, ${width}px)`, async ({ page }) => {
+        await page.addInitScript((language) => localStorage.setItem('lang', language), lang);
+        await setViewportWidth(page, width);
+        await page.goto('/contact-us');
 
-      const contacts = page.locator('.contacts__wrap');
-      const accountingEmail = contacts.getByRole('link', { name: 'museum-sm@mail.bg', exact: true });
-      const accountingHint = contacts.getByText(hint, { exact: true });
-      await expect(accountingEmail).toHaveAttribute('href', 'mailto:museum-sm@mail.bg');
-      await expect(accountingHint).toBeVisible();
-      await waitForFonts(page);
+        const contacts = page.locator('.contacts__wrap');
+        const accountingEmail = contacts.getByRole('link', { name: 'museum-sm@mail.bg', exact: true });
+        const accountingHint = contacts.getByText(hint, { exact: true });
+        await expect(accountingEmail).toHaveAttribute('href', 'mailto:museum-sm@mail.bg');
+        await expect(accountingHint).toBeVisible();
+        await waitForFonts(page);
 
-      const emailBottom = await accountingEmail.evaluate((email) => email.getBoundingClientRect().bottom);
-      const hintTop = await accountingHint.evaluate((label) => label.getBoundingClientRect().top);
-      expect(hintTop).toBeGreaterThanOrEqual(emailBottom);
-    });
+        const email = await accountingEmail.boundingBox();
+        const label = await accountingHint.boundingBox();
+        if (!email || !label) throw new Error('Accounting email or hint is not visible');
+
+        if (inline) {
+          const labelCenter = label.y + label.height / 2;
+          expect(labelCenter, 'hint is on the same row as the email').toBeGreaterThan(email.y);
+          expect(labelCenter, 'hint is on the same row as the email').toBeLessThan(email.y + email.height);
+          expect(label.x, 'hint follows the email with a space').toBeGreaterThan(email.x + email.width);
+          expect(label.x + label.width, 'hint fits within the viewport').toBeLessThanOrEqual(width);
+        } else {
+          expect(label.y, 'hint stays below the email').toBeGreaterThanOrEqual(email.y + email.height);
+        }
+      });
+    }
   }
 });
 
