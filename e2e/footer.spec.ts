@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/test';
-import { horizontalOverflow } from './support/layout';
+import { horizontalOverflow, setViewportWidth, waitForFonts } from './support/layout';
 import { openPriceList } from './support/priceList';
 
 async function openFooter(page: Page, width: number) {
@@ -46,5 +46,33 @@ test.describe('footer', () => {
       row.x + row.width + 1,
     );
     expect(await horizontalOverflow(page), 'page scrolls sideways (px)').toBeLessThanOrEqual(0);
+  });
+
+  test('social icons share one row in the footer and on the contact page', async ({ page }) => {
+    await setViewportWidth(page, 1440);
+    await page.goto('/contact-us');
+    await page.locator('footer .socials').waitFor();
+    await page.locator('.socials--light').waitFor();
+    await waitForFonts(page);
+
+    const rows = await page.locator('.socials').evaluateAll((lists) =>
+      lists.map((list) =>
+        [...list.querySelectorAll('.socials-item')].map((item) => {
+          const icon = item.querySelector('svg, img');
+          if (!icon) throw new Error('Social link has no icon');
+          const { top, height } = icon.getBoundingClientRect();
+          return { top, height };
+        }),
+      ),
+    );
+
+    expect(rows, 'contact page and footer icon rows').toHaveLength(2);
+    for (const icons of rows) {
+      expect(icons).toHaveLength(4);
+      for (const icon of icons) {
+        expect(icon.top, 'icon top edge').toBeCloseTo(icons[0].top, 0);
+        expect(icon.height, 'icon height').toBeCloseTo(16, 0);
+      }
+    }
   });
 });

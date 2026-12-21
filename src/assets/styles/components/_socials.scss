@@ -2,6 +2,7 @@
     margin-top: auto;
     display: flex;
     flex-direction: row;
+    align-items: center;
 
     &-item {
         @include margin(0px, 8px, 0px, 0px);
@@ -9,7 +10,14 @@
         align-items: center;
         height: 16px;
 
-        img {
+        a,
+        button {
+            display: flex;
+            align-items: center;
+        }
+
+        img,
+        svg {
             display: block;
         }
 
