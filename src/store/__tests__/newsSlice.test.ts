@@ -26,6 +26,15 @@ describe('newsSlice', () => {
     expect(store.getState().news).toEqual({ 0: { id: 10 }, 1: { id: 20 } });
   });
 
+  it('exposes the X-WP-TotalPages header as action metadata', async () => {
+    mockStreamsGet.mockResolvedValueOnce({ data: [{ id: 10 }], headers: { 'x-wp-totalpages': '7' } });
+    mockStreamsGet.mockResolvedValueOnce({ data: [{ id: 10 }], headers: {} });
+    const store = makeStore();
+
+    expect(await store.dispatch(fetchNews(4))).toHaveProperty('meta.totalPages', 7);
+    expect(await store.dispatch(fetchNews(4))).toHaveProperty('meta.totalPages', null);
+  });
+
   it('keeps the positional defaults and exposes lifecycle action creators', async () => {
     mockStreamsGet.mockResolvedValue({ data: [] });
     const store = makeStore();

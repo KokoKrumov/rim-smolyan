@@ -11,6 +11,7 @@ import ModalComponent from "./modal/ModalComponent";
 import { connect } from "react-redux";
 import { withIntl } from "../utilities/withIntl";
 import NavigationEffects from "./NavigationEffects";
+import RouteMetadata from "./RouteMetadata";
 
 class App extends Component {
   componentDidMount() {
@@ -24,6 +25,7 @@ class App extends Component {
   render() {
     return (
       <BrowserRouter>
+        <RouteMetadata />
         <NavigationEffects />
         <div className="wrapper">
           <Header />

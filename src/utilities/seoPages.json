@@ -1,0 +1,178 @@
+{
+  "bg": {
+    "siteName": "Регионален исторически музей „Стою Шишков“ – Смолян",
+    "notFound": {
+      "title": "Страницата не е намерена | РИМ – Смолян",
+      "description": "Търсената страница не е намерена."
+    },
+    "pages": {
+      "/": {
+        "title": "Регионален исторически музей „Стою Шишков“ – Смолян",
+        "description": "Най-големият музей, съхраняващ знаците на паметта на населението, обитавало централната част на Родопската област през различните исторически епохи."
+      },
+      "/collections": {
+        "title": "Фондове | Регионален исторически музей – Смолян",
+        "description": "Разгледайте основните и виртуалните колекции на музея в Смолян."
+      },
+      "/main-collections": {
+        "title": "Основни фондове | Регионален исторически музей – Смолян",
+        "description": "Основните музейни фондове на Регионалния исторически музей в Смолян."
+      },
+      "/virtual-collections": {
+        "title": "Виртуални колекции | Регионален исторически музей – Смолян",
+        "description": "Разгледайте музейни предмети от виртуалните колекции на музея."
+      },
+      "/exhibitions": {
+        "title": "Експозиции | Регионален исторически музей – Смолян",
+        "description": "Постоянни и временни експозиции в Регионалния исторически музей – Смолян."
+      },
+      "/news-and-events": {
+        "title": "Новини и събития | Регионален исторически музей – Смолян",
+        "description": "Последните новини и събития на Регионалния исторически музей – Смолян."
+      },
+      "/news": {
+        "title": "Новини | Регионален исторически музей – Смолян",
+        "description": "Новини от Регионалния исторически музей – Смолян."
+      },
+      "/events": {
+        "title": "Събития | Регионален исторически музей – Смолян",
+        "description": "Предстоящи и минали събития на Регионалния исторически музей – Смолян."
+      },
+      "/about-us": {
+        "title": "За музея | Регионален исторически музей – Смолян",
+        "description": "Научете повече за историята, сградата и дейността на Регионалния исторически музей „Стою Шишков“ – Смолян."
+      },
+      "/museum-games": {
+        "title": "Музейни игри | Регионален исторически музей – Смолян",
+        "description": "Образователни игри за историята и колекциите на музея."
+      },
+      "/museum-games/regulation": {
+        "title": "Правила на музейните игри | РИМ – Смолян",
+        "description": "Правила за участие в образователните игри на музея."
+      },
+      "/services": {
+        "title": "Услуги | Регионален исторически музей – Смолян",
+        "description": "Образователни програми, беседи и услуги на музея в Смолян."
+      },
+      "/prices": {
+        "title": "Цени | Регионален исторически музей – Смолян",
+        "description": "Цени на входните билети, беседите и услугите на музея."
+      },
+      "/contact-us": {
+        "title": "Контакти | Регионален исторически музей – Смолян",
+        "description": "Адрес и информация за връзка с Регионалния исторически музей – Смолян."
+      },
+      "/support-us": {
+        "title": "Подкрепете музея | Регионален исторически музей – Смолян",
+        "description": "Научете как можете да подкрепите дейността на музея в Смолян."
+      },
+      "/administrative": {
+        "title": "Административна информация | РИМ – Смолян",
+        "description": "Административна информация и документи на Регионалния исторически музей – Смолян."
+      },
+      "/privacy-policy": {
+        "title": "Политика за поверителност | РИМ – Смолян",
+        "description": "Политика за поверителност на уебсайта на Регионалния исторически музей – Смолян."
+      },
+      "/terms": {
+        "title": "Условия за ползване | РИМ – Смолян",
+        "description": "Условия за ползване на уебсайта на Регионалния исторически музей – Смолян."
+      },
+      "/house-museum-laszlo-nagy": {
+        "title": "Къща музей „Ласло Наги“ | РИМ – Смолян",
+        "description": "Информация за къща музей „Ласло Наги“ в Смолян."
+      }
+    }
+  },
+  "en": {
+    "siteName": "Regional History Museum \"Stoyu Shishkov\" – Smolyan",
+    "notFound": {
+      "title": "Page not found | RHM – Smolyan",
+      "description": "The page you are looking for could not be found."
+    },
+    "pages": {
+      "/": {
+        "title": "Regional History Museum \"Stoyu Shishkov\" – Smolyan",
+        "description": "The largest museum preserving the memory of the people who inhabited the central Rhodopes through the different historical periods."
+      },
+      "/collections": {
+        "title": "Collections | Regional History Museum – Smolyan",
+        "description": "Explore the main and virtual collections of the museum in Smolyan."
+      },
+      "/main-collections": {
+        "title": "Main collections | Regional History Museum – Smolyan",
+        "description": "The main museum collections of the Regional History Museum in Smolyan."
+      },
+      "/virtual-collections": {
+        "title": "Virtual collections | Regional History Museum – Smolyan",
+        "description": "Browse museum objects from the museum's virtual collections."
+      },
+      "/exhibitions": {
+        "title": "Exhibitions | Regional History Museum – Smolyan",
+        "description": "Permanent and temporary exhibitions at the Regional History Museum – Smolyan."
+      },
+      "/news-and-events": {
+        "title": "News and Events | Regional History Museum – Smolyan",
+        "description": "The latest news and events from the Regional History Museum – Smolyan."
+      },
+      "/news": {
+        "title": "News | Regional History Museum – Smolyan",
+        "description": "News from the Regional History Museum – Smolyan."
+      },
+      "/events": {
+        "title": "Events | Regional History Museum – Smolyan",
+        "description": "Upcoming and past events at the Regional History Museum – Smolyan."
+      },
+      "/about-us": {
+        "title": "About us | Regional History Museum – Smolyan",
+        "description": "Learn more about the history, building and work of the Regional History Museum \"Stoyu Shishkov\" – Smolyan."
+      },
+      "/museum-games": {
+        "title": "Museum games | Regional History Museum – Smolyan",
+        "description": "Educational games about the history and collections of the museum."
+      },
+      "/museum-games/regulation": {
+        "title": "Museum games rules | RHM – Smolyan",
+        "description": "Rules for taking part in the museum's educational games."
+      },
+      "/services": {
+        "title": "Services | Regional History Museum – Smolyan",
+        "description": "Educational programmes, guided talks and services of the museum in Smolyan."
+      },
+      "/prices": {
+        "title": "Prices | Regional History Museum – Smolyan",
+        "description": "Prices of entrance tickets, guided talks and museum services."
+      },
+      "/contact-us": {
+        "title": "Contact us | Regional History Museum – Smolyan",
+        "description": "Address and contact information for the Regional History Museum – Smolyan."
+      },
+      "/support-us": {
+        "title": "Support us | Regional History Museum – Smolyan",
+        "description": "Find out how you can support the work of the museum in Smolyan."
+      },
+      "/administrative": {
+        "title": "Administrative information | RHM – Smolyan",
+        "description": "Administrative information and documents of the Regional History Museum – Smolyan."
+      },
+      "/privacy-policy": {
+        "title": "Privacy policy | RHM – Smolyan",
+        "description": "Privacy policy of the Regional History Museum – Smolyan website."
+      },
+      "/terms": {
+        "title": "Terms and conditions | RHM – Smolyan",
+        "description": "Terms of use of the Regional History Museum – Smolyan website."
+      },
+      "/house-museum-laszlo-nagy": {
+        "title": "House Museum \"László Nagy\" | RHM – Smolyan",
+        "description": "Information about the László Nagy House Museum in Smolyan."
+      }
+    }
+  },
+  "aliases": [
+    { "pattern": "^/about-us/[^/]+$", "page": "/about-us", "canonical": "/about-us" },
+    { "pattern": "^/administrative/[^/]+/[^/]+$", "page": "/administrative" },
+    { "pattern": "^/(main-collections|virtual-collections)/intro/[^/]+$", "page": "/collections" }
+  ],
+  "paginated": ["/news-and-events", "/news", "/events"]
+}

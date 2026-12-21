@@ -1,12 +1,15 @@
 import React, { Component } from "react";
-import { selectExhibitionArticle } from "../../../store/selectors";
 import { connect } from "react-redux";
-import { fetchExhibitions, fetchExhibitionArticle } from "../../../actions";
+import { fetchExhibitionArticle } from "../../../actions";
 import Article from "../../Article/Article";
 import { withIntl } from "../../../utilities/withIntl";
 import { withRouter } from "../../../utilities/withRouter";
 import NotFound from "../NotFound";
 import Spinner from "react-bootstrap/Spinner";
+import {
+  updateArticleMetadata,
+  updateNotFoundMetadata,
+} from "../../../utilities/seo";
 class ExhibitionsDetailPage extends Component {
   state = {
     articleId: null,
@@ -20,19 +23,42 @@ class ExhibitionsDetailPage extends Component {
   fetchData = () => {
     this.props
       .fetchExhibitionArticle(this.props.match.params.articleSlug)
-      .then(() => {
-        if (this.props?.exhibitionArticle) {
+      .then((action) => {
+        if (
+          fetchExhibitionArticle.fulfilled.match(action) &&
+          action.payload?.[0]
+        ) {
           this.setState({
-            article: this.props?.exhibitionArticle[0],
+            article: action.payload[0],
             articleSection: "exhibitions",
             isLoading: false,
           });
+        } else {
+          if (fetchExhibitionArticle.fulfilled.match(action)) {
+            updateNotFoundMetadata(this.props.location.pathname, this.props.intl.locale);
+          } else {
+            console.error(
+              "Failed to load exhibition article",
+              action.payload || action.error,
+            );
+          }
+          this.setState({ isPageExist: false, isLoading: false });
         }
       });
   };
 
   componentDidMount() {
     this.fetchData();
+  }
+
+  componentDidUpdate(_prevProps, prevState) {
+    if (this.state.article && this.state.article !== prevState.article) {
+      updateArticleMetadata(
+        this.state.article,
+        this.props.location.pathname,
+        this.props.intl.locale,
+      );
+    }
   }
 
   setBreadcrumbs = () => {
@@ -58,7 +84,10 @@ class ExhibitionsDetailPage extends Component {
   };
 
   render() {
-    if (!this.state.isLoading && this.props.exhibitions) {
+    if (
+      !this.state.isLoading &&
+      (this.state.article || this.state.isPageExist === false)
+    ) {
       return this.provideContentByType();
     } else {
       return (
@@ -70,15 +99,8 @@ class ExhibitionsDetailPage extends Component {
   }
 }
 
-const mapStateToProps = (state) => {
-  return {
-    exhibitionArticle: selectExhibitionArticle(state),
-    exhibitions: state.exhibitions,
-  };
-};
-
 export default withRouter(withIntl(
-  connect(mapStateToProps, { fetchExhibitionArticle, fetchExhibitions })(
+  connect(null, { fetchExhibitionArticle })(
     ExhibitionsDetailPage
   )
 ));

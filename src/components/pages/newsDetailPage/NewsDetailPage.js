@@ -9,6 +9,10 @@ import { connect } from "react-redux";
 import { extractIdAndCategories } from "../../../utilities/browser";
 import { withIntl } from "../../../utilities/withIntl";
 import { withRouter } from "../../../utilities/withRouter";
+import {
+  updateArticleMetadata,
+  updateNotFoundMetadata,
+} from "../../../utilities/seo";
 
 class NewsDetailPage extends Component {
   relatedNewsCategoryId = null;
@@ -36,6 +40,9 @@ class NewsDetailPage extends Component {
             isLoading: false,
           });
         } else {
+          if (fetchArticle.fulfilled.match(action)) {
+            updateNotFoundMetadata(this.props.location.pathname, this.props.intl.locale);
+          }
           if (fetchArticle.rejected.match(action)) {
             console.error("Failed to load article", action.payload || action.error);
           }
@@ -132,7 +139,14 @@ class NewsDetailPage extends Component {
     this.fetchRelatedNews(categories);
   }
 
-  componentDidUpdate(prevProps) {
+  componentDidUpdate(prevProps, prevState) {
+    if (this.state.article && this.state.article !== prevState.article) {
+      updateArticleMetadata(
+        this.state.article,
+        this.props.location.pathname,
+        this.props.intl.locale,
+      );
+    }
     if (
       prevProps.categories !== this.props.categories &&
       this.props.categories.length > 0

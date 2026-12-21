@@ -5,11 +5,16 @@ import streams from '../api/streams';
 const _fetchNews = createAsyncThunk(
   'news/fetchNews',
   /** @param {{ id: number | string, page?: number, number?: number }} params */
-  async ({ id, page = 1, number = 100 }) => {
+  async ({ id, page = 1, number = 100 }, { fulfillWithValue }) => {
     const response = await streams.get(
       `/posts?categories=${id}&_fields=id,date_gmt,slug,title,excerpt,event_date,event_place,_links,_embedded&_embed&page=${page}&per_page=${number}`
     );
-    return response.data;
+    // WordPress reports the page count in X-WP-TotalPages; null when the header is absent.
+    const header = response.headers?.['x-wp-totalpages'];
+    const totalPages = header == null || header === '' ? NaN : Number(header);
+    return fulfillWithValue(response.data, {
+      totalPages: Number.isFinite(totalPages) ? totalPages : null,
+    });
   }
 );
 
